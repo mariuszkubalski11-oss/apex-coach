@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>APEX — Coach dla Mężczyzn 30+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"></noscript>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Inspiracja: Headspace (minimalizm), Calm (przestrzeń),
+   Fabulous (czytelność), Life Note (typografia)
+   ============================================================ */
+:root {
+  /* Kolory */
+  --bg:       #0f0f13;
+  --surface:  #17171d;
+  --card:     #1e1e26;
+  --card2:    #252530;
+  --line:     rgba(255,255,255,0.06);
+  --line2:    rgba(255,255,255,0.03);
+
+  --gold:     #e8b94f;
+  --gold-s:   #f5d070;
+  --gold-d:   rgba(232,185,79,0.12);
+  --gold-b:   rgba(232,185,79,0.25);
+
+  --blue:     #5b8dee;
+  --blue-d:   rgba(91,141,238,0.12);
+  --blue-b:   rgba(91,141,238,0.25);
+
+  --green:    #4caf7d;
+  --green-d:  rgba(76,175,125,0.12);
+
+  --red:      #ef5350;
+  --red-d:    rgba(239,83,80,0.12);
+
+  --purple:   #9c6fde;
+  --purple-d: rgba(156,111,222,0.12);
+
+  --white:    #f4f4f6;
+  --grey1:    #b0b0bc;
+  --grey2:    #6b6b7a;
+  --grey3:    #3a3a46;
+
+  /* Typografia */
+  --font:     'Inter', sans-serif;
+  --serif:    'Playfair Display', serif;
+
+  /* Spacing */
+  --r-sm:  10px;
+  --r-md:  16px;
+  --r-lg:  22px;
+  --r-xl:  28px;
+  --r-2xl: 36px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:var(--font); background:#08080c; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+
+/* ── PHONE SHELL ─────────────────────────────── */
+.phone {
+  width:393px; height:852px;
+  background:var(--bg);
+  border-radius:46px;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 6px rgba(255,255,255,0.02),
+              0 40px 100px rgba(0,0,0,0.7),
+              inset 0 1px 0 rgba(255,255,255,0.06);
+  overflow:hidden;
+  position:relative;
+  display:flex; flex-direction:column;
+}
+
+/* ── SCREENS ─────────────────────────────────── */
+.screen {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  transition:opacity .3s ease, transform .3s ease;
+  will-change:opacity, transform;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.screen.hidden { opacity:0; pointer-events:none; transform:translateY(10px); }
+
+/* ── STATUS BAR ───────────────────────────────── */
+.sb {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:16px 24px 0;
+  font-size:11px; font-weight:600; color:var(--grey2);
+  letter-spacing:.3px; flex-shrink:0;
+}
+
+/* ── SCROLLABLE AREA ─────────────────────────── */
+.scroll {
+  flex:1; overflow-y:auto; padding-bottom:84px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+.scroll::-webkit-scrollbar { display:none; }
+
+/* ── BOTTOM NAV ──────────────────────────────── */
+.nav {
+  position:absolute; bottom:0; left:0; right:0;
+  height:78px;
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-around;
+  padding-bottom:12px;
+  z-index:20;
+}
+.nb {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:none; border:none; cursor:pointer;
+  padding:8px 14px; border-radius:14px;
+  transition:all .2s;
+}
+.nb:active { transform:scale(.92); }
+.nb .ni { font-size:22px; transition:transform .2s; }
+.nb .nl { font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--grey2); transition:color .2s; }
+.nb.active .nl { color:var(--gold); }
+.nb.active .ni { transform:scale(1.12); }
+
+/* ── TOAST ────────────────────────────────────── */
+.toast {
+  position:absolute; top:72px; left:16px; right:16px; z-index:300;
+  background:var(--card2);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:14px 18px;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  opacity:0; transform:translateY(-8px);
+  transition:all .3s; pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+.toast-icon { font-size:24px; flex-shrink:0; }
+.toast-title { font-size:13px; font-weight:600; color:var(--white); }
+.toast-sub { font-size:11px; color:var(--grey1); margin-top:1px; }
+
+/* ── BUTTONS ─────────────────────────────────── */
+.btn-primary {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:16px;
+  background:var(--gold);
+  border:none; border-radius:var(--r-lg);
+  color:#0f0f13; font-family:var(--font); font-size:15px; font-weight:700;
+  cursor:pointer; letter-spacing:.3px;
+  transition:all .2s;
+  box-shadow:0 4px 20px rgba(232,185,79,0.3);
+}
+.btn-primary:active { transform:scale(.97); }
+
+.btn-secondary {
+  display:flex; align-items:center; justify-content:center;
+  width:100%; padding:14px;
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  color:var(--grey1); font-family:var(--font); font-size:14px; font-weight:500;
+  cursor:pointer; transition:all .2s;
+}
+.btn-secondary:active { transform:scale(.97); }
+
+/* ── SECTION LABEL ───────────────────────────── */
+.sec-lbl {
+  font-size:10px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:var(--grey2);
+  padding:20px 22px 10px;
+}
+
+/* ── CARD BASE ────────────────────────────────── */
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  margin:0 16px 10px;
+  overflow:hidden;
+}
+
+/* ============================================================
+   ONBOARDING
+   ============================================================ */
+#onboarding { background:var(--bg); }
+.ob-wrap { width:100%; height:100%; position:relative; }
+.ob-slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center;
+  padding:60px 28px 40px;
+  transition:opacity .4s, transform .4s;
+}
+.ob-slide.hidden { opacity:0; pointer-events:none; transform:translateX(30px); }
+.ob-hero { font-size:72px; margin-bottom:24px; filter:drop-shadow(0 0 24px rgba(232,185,79,.35)); }
+.ob-badge {
+  font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:var(--gold); background:var(--gold-d); border:1px solid var(--gold-b);
+  border-radius:20px; padding:5px 14px; margin-bottom:16px;
+}
+.ob-title {
+  font-family:var(--serif); font-size:36px; color:var(--white);
+  text-align:center; line-height:1.15; margin-bottom:12px;
+}
+.ob-desc { font-size:15px; color:var(--grey1); text-align:center; line-height:1.65; margin-bottom:32px; }
+.ob-dots { display:flex; gap:6px; margin-bottom:28px; }
+.ob-dot { width:6px; height:6px; border-radius:3px; background:var(--grey3); transition:all .3s; }
+.ob-dot.a { width:22px; background:var(--gold); }
+.ob-input {
+  width:100%;
+  background:var(--card); border:1.5px solid var(--line);
+  border-radius:var(--r-lg); padding:16px 18px;
+  color:var(--white); font-family:var(--font); font-size:16px;
+  outline:none; transition:border-color .2s; margin-bottom:16px;
+}
+.ob-input:focus { border-color:var(--gold-b); }
+.ob-input::placeholder { color:var(--grey2); }
+.ob-options { width:100%; display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.ob-opt {
+  background:var(--card); border:1.5px solid var(--line);
+  border-radius:var(--r-lg); padding:15px 18px;
+  color:var(--grey1); font-size:14px; font-weight:500;
+  cursor:pointer; text-align:left; transition:all .2s;
+  display:flex; align-items:center; gap:12px;
+}
+.ob-opt:active,.ob-opt.sel {
+  background:var(--gold-d); border-color:var(--gold-b); color:var(--white);
+}
+.ob-opt-icon { font-size:20px; flex-shrink:0; }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+#dashboard { background:var(--bg); }
+
+/* Hero */
+.dash-hero {
+  padding:22px 22px 20px;
+  background:linear-gradient(160deg, rgba(232,185,79,.07) 0%, transparent 60%);
+  border-bottom:1px solid var(--line);
+}
+.dash-day { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.dash-name { font-family:var(--serif); font-size:28px; color:var(--white); line-height:1.1; margin-bottom:4px; }
+.dash-sub { font-size:13px; color:var(--grey2); }
+
+/* XP Row */
+.xp-row {
+  display:flex; align-items:center; gap:16px;
+  padding:16px 22px; border-bottom:1px solid var(--line);
+}
+.xp-ring { position:relative; width:72px; height:72px; flex-shrink:0; }
+.xp-ring svg { transform:rotate(-90deg); }
+.xp-ring-label { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.xp-val { font-size:20px; font-weight:800; color:var(--gold); line-height:1; }
+.xp-lbl { font-size:8px; font-weight:700; letter-spacing:1px; color:var(--grey2); text-transform:uppercase; }
+.xp-info { flex:1; }
+.xp-level { font-size:15px; font-weight:700; color:var(--white); margin-bottom:3px; }
+.xp-bar-wrap { height:4px; background:var(--line); border-radius:2px; overflow:hidden; margin-bottom:5px; }
+.xp-bar { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--gold),var(--gold-s)); width:74%; }
+.xp-streak { display:inline-flex; align-items:center; gap:5px; background:var(--red-d); border:1px solid rgba(239,83,80,.2); border-radius:8px; padding:3px 9px; font-size:11px; font-weight:600; color:#ff7b78; }
+
+/* Check-in banner */
+.ci-banner {
+  margin:14px 16px 0;
+  background:var(--blue-d); border:1.5px solid var(--blue-b);
+  border-radius:var(--r-xl);
+  padding:16px 18px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:all .2s;
+}
+.ci-banner:active { transform:scale(.98); }
+.ci-banner-icon { font-size:32px; flex-shrink:0; }
+.ci-banner-title { font-size:15px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.ci-banner-sub { font-size:12px; color:var(--grey1); }
+.ci-banner-arrow { font-size:20px; color:var(--blue); margin-left:auto; flex-shrink:0; }
+
+/* Plan card */
+.plan-wrap { margin:14px 16px 0; }
+.plan-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:0 2px; }
+.plan-title { font-size:13px; font-weight:700; color:var(--white); }
+.plan-tag { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gold); background:var(--gold-d); border:1px solid var(--gold-b); border-radius:8px; padding:3px 8px; }
+.plan-items { display:flex; flex-direction:column; gap:6px; }
+.pi {
+  display:flex; align-items:center; gap:12px;
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:13px 16px; cursor:pointer;
+  transition:all .2s;
+}
+.pi:active { transform:scale(.98); }
+.pi.done { opacity:.45; }
+.pi-check {
+  width:22px; height:22px; border-radius:50%;
+  border:2px solid var(--grey3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; flex-shrink:0; transition:all .2s;
+}
+.pi.done .pi-check { background:var(--gold); border-color:var(--gold); color:#0f0f13; }
+.pi-text { flex:1; font-size:13px; font-weight:500; color:var(--white); }
+.pi.done .pi-text { text-decoration:line-through; color:var(--grey2); }
+.pi-xp { font-size:11px; font-weight:700; color:var(--gold); }
+
+/* Pillars grid */
+.pillars-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 16px; }
+.pillar-card {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:16px;
+  cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+}
+.pillar-card:active { transform:scale(.97); }
+.pillar-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--pc, var(--gold)); border-radius:0 0 3px 3px; opacity:.7;
+}
+.pc-icon { font-size:24px; margin-bottom:8px; }
+.pc-name { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--grey1); margin-bottom:8px; }
+.pc-bar { height:4px; background:var(--line); border-radius:2px; overflow:hidden; margin-bottom:4px; }
+.pc-fill { height:100%; border-radius:2px; background:var(--pc, var(--gold)); }
+.pc-pct { font-size:10px; font-weight:600; color:var(--grey2); }
+
+/* Quote card */
+.quote-wrap { margin:0 16px; }
+.quote-card {
+  background:var(--card); border:1px solid var(--line);
+  border-left:3px solid var(--gold);
+  border-radius:var(--r-lg);
+  padding:16px 18px;
+}
+.quote-text { font-family:var(--serif); font-size:15px; font-style:italic; color:var(--grey1); line-height:1.65; margin-bottom:8px; }
+.quote-author { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); }
+
+/* ============================================================
+   CHECK-IN
+   ============================================================ */
+#checkin { background:var(--bg); }
+.ci-head { padding:22px 22px 18px; border-bottom:1px solid var(--line); }
+.ci-head h1 { font-family:var(--serif); font-size:28px; color:var(--white); margin-bottom:4px; }
+.ci-head p { font-size:13px; color:var(--grey2); }
+
+.ci-block { margin:0 16px 10px; background:var(--card); border:1px solid var(--line); border-radius:var(--r-xl); padding:18px; }
+.ci-block-title { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--grey2); margin-bottom:14px; }
+
+.mood-row { display:flex; gap:6px; }
+.mood-btn {
+  flex:1; background:var(--card2); border:1.5px solid var(--line);
+  border-radius:var(--r-md); padding:11px 4px;
+  text-align:center; cursor:pointer; transition:all .2s;
+}
+.mood-btn:active,.mood-btn.s { background:var(--gold-d); border-color:var(--gold-b); }
+.mood-em { font-size:22px; display:block; margin-bottom:4px; }
+.mood-lb { font-size:9px; font-weight:600; color:var(--grey2); letter-spacing:.5px; }
+
+.energy-row { display:flex; gap:6px; }
+.en-btn {
+  flex:1; background:var(--card2); border:1.5px solid var(--line);
+  border-radius:var(--r-md); padding:12px 4px;
+  text-align:center; font-size:22px; cursor:pointer; transition:all .2s;
+}
+.en-btn:active,.en-btn.s { background:var(--red-d); border-color:rgba(239,83,80,.3); }
+
+.ci-input {
+  width:100%; background:var(--card2); border:1.5px solid var(--line);
+  border-radius:var(--r-md); padding:14px 16px;
+  color:var(--white); font-family:var(--font); font-size:14px;
+  outline:none; transition:border-color .2s;
+}
+.ci-input:focus { border-color:var(--gold-b); }
+.ci-input::placeholder { color:var(--grey2); }
+
+.ci-ai-wrap { margin:0 16px 10px; display:none; }
+.ci-ai-wrap.show { display:block; }
+.ci-ai-card {
+  background:linear-gradient(135deg, rgba(232,185,79,.08), rgba(232,185,79,.03));
+  border:1px solid var(--gold-b); border-radius:var(--r-xl); padding:16px 18px;
+}
+.ci-ai-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.ci-ai-text { font-size:13px; color:var(--grey1); line-height:1.65; font-style:italic; }
+
+/* ============================================================
+   CHALLENGES
+   ============================================================ */
+#challenges { background:var(--bg); }
+.ch-head { padding:22px 22px 18px; border-bottom:1px solid var(--line); }
+.ch-head h1 { font-family:var(--serif); font-size:28px; color:var(--white); margin-bottom:4px; }
+
+.active-challenge {
+  margin:14px 16px 0;
+  background:linear-gradient(135deg, rgba(239,83,80,.1), rgba(239,83,80,.04));
+  border:1.5px solid rgba(239,83,80,.25);
+  border-radius:var(--r-xl); padding:18px;
+}
+.ac-badge { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--red); margin-bottom:8px; }
+.ac-title { font-family:var(--serif); font-size:22px; color:var(--white); margin-bottom:4px; }
+.ac-desc { font-size:12px; color:var(--grey1); line-height:1.55; margin-bottom:12px; }
+.ac-prog-labels { display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--grey2); margin-bottom:5px; }
+.ac-prog-bar { height:5px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:12px; }
+.ac-prog-fill { height:100%; background:linear-gradient(90deg, var(--red), #ff7b78); border-radius:3px; }
+.ac-task { background:rgba(0,0,0,.2); border:1px solid rgba(239,83,80,.15); border-radius:var(--r-md); padding:12px 14px; font-size:13px; color:var(--grey1); line-height:1.5; font-style:italic; }
+
+.ch-list { padding:0 16px 0; display:flex; flex-direction:column; gap:8px; }
+.ch-card {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-xl); padding:16px;
+  cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+}
+.ch-card:active { transform:scale(.98); }
+.ch-card-accent { position:absolute; top:0; left:0; right:0; height:3px; background:var(--ch-c, var(--gold)); }
+.ch-card-row { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+.ch-card-icon { font-size:28px; }
+.ch-card-name { font-size:15px; font-weight:700; color:var(--white); }
+.ch-card-days { font-size:11px; color:var(--grey2); margin-top:1px; }
+.ch-card-desc { font-size:12px; color:var(--grey1); line-height:1.55; margin-bottom:10px; }
+.ch-card-footer { display:flex; align-items:center; justify-content:space-between; }
+.ch-tags { display:flex; gap:5px; flex-wrap:wrap; }
+.ch-tag { font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 8px; border-radius:6px; background:var(--card2); color:var(--grey2); }
+.join-btn {
+  background:var(--gold-d); border:1px solid var(--gold-b);
+  border-radius:20px; color:var(--gold);
+  font-size:12px; font-weight:600; padding:6px 14px;
+  cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.join-btn:active { transform:scale(.95); }
+.join-btn.joined { background:var(--green-d); border-color:rgba(76,175,125,.3); color:var(--green); }
+
+/* ============================================================
+   LEAGUE
+   ============================================================ */
+#league { background:var(--bg); }
+.lg-head { padding:22px 22px 18px; border-bottom:1px solid var(--line); }
+.lg-head h1 { font-family:var(--serif); font-size:28px; color:var(--white); margin-bottom:4px; }
+
+.lg-my-card {
+  margin:14px 16px 0;
+  background:linear-gradient(135deg, var(--gold-d), rgba(232,185,79,.04));
+  border:1.5px solid var(--gold-b); border-radius:var(--r-xl);
+  padding:16px 18px; display:flex; align-items:center; gap:14px;
+}
+.lg-my-rank { font-size:38px; font-weight:800; color:var(--gold); width:52px; text-align:center; }
+.lg-my-name { font-size:16px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.lg-my-sub { font-size:11px; color:var(--grey2); }
+.lg-my-xp { margin-left:auto; font-size:14px; font-weight:700; color:var(--gold); }
+
+.lg-tabs { display:flex; margin:12px 16px 0; background:var(--card); border-radius:var(--r-md); overflow:hidden; border:1px solid var(--line); }
+.lg-tab { flex:1; padding:10px; text-align:center; font-size:11px; font-weight:600; color:var(--grey2); cursor:pointer; border:none; background:none; transition:all .2s; letter-spacing:.5px; }
+.lg-tab.a { background:var(--gold-d); color:var(--gold); }
+
+.lg-list { padding:8px 16px; display:flex; flex-direction:column; gap:5px; }
+.lg-row {
+  display:flex; align-items:center; gap:10px;
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-md); padding:12px 14px;
+  transition:all .2s;
+}
+.lg-row.me { background:var(--gold-d); border-color:var(--gold-b); }
+.lg-pos { font-size:16px; font-weight:800; width:24px; text-align:center; }
+.lg-av { width:32px; height:32px; border-radius:50%; background:var(--card2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:16px; }
+.lg-name { flex:1; font-size:13px; font-weight:600; color:var(--white); }
+.lg-row.me .lg-name { color:var(--gold); }
+.lg-xp-val { font-size:11px; font-weight:600; color:var(--grey2); }
+.lg-badge { font-size:14px; margin-left:4px; }
+.t1{color:#ffd700;}.t2{color:#c0c0c0;}.t3{color:#cd7f32;}.tm{color:var(--gold);}
+
+/* ============================================================
+   COACH
+   ============================================================ */
+#coach { background:var(--bg); }
+.coach-bar {
+  padding:14px 20px 12px; border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(232,185,79,.04) 0%, transparent 100%);
+  display:flex; align-items:center; gap:12px; flex-shrink:0;
+}
+.coach-av {
+  width:44px; height:44px; border-radius:50%;
+  background:var(--card2); border:2px solid var(--gold-b);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; position:relative; flex-shrink:0;
+}
+.coach-online { position:absolute; bottom:1px; right:1px; width:10px; height:10px; background:var(--green); border-radius:50%; border:2px solid var(--bg); }
+.coach-name { font-size:15px; font-weight:700; color:var(--white); }
+.coach-status { font-size:11px; color:var(--green); margin-top:1px; }
+.coach-lv { margin-left:auto; font-size:10px; font-weight:700; letter-spacing:1px; color:var(--grey2); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 9px; }
+.voice-btn { width:36px; height:36px; border-radius:50%; background:var(--card); border:1px solid var(--line); color:var(--grey2); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
+.voice-btn.listening { background:var(--red-d); border-color:rgba(239,83,80,.4); color:var(--red); animation:vp 1s infinite; }
+.voice-btn.speaking { background:var(--gold-d); border-color:var(--gold-b); color:var(--gold); }
+@keyframes vp{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+
+.msgs { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; scrollbar-width:none; }
+.msgs::-webkit-scrollbar{display:none;}
+.msg { display:flex; gap:8px; animation:mi .25s ease; max-width:86%; }
+.msg.u { align-self:flex-end; flex-direction:row-reverse; }
+@keyframes mi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.mav { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; align-self:flex-end; background:var(--card); border:1px solid var(--line); }
+.bbl { padding:11px 14px; border-radius:18px; font-size:13px; line-height:1.55; font-weight:400; }
+.msg.ai .bbl { background:var(--card); color:var(--grey1); border:1px solid var(--line); border-bottom-left-radius:5px; }
+.msg.u .bbl { background:var(--gold); color:#0f0f13; font-weight:500; border-bottom-right-radius:5px; }
+.mtime { font-size:9px; font-weight:500; color:var(--grey2); align-self:flex-end; white-space:nowrap; margin-bottom:1px; }
+
+.typing-r { display:flex; align-items:center; gap:8px; padding:0 16px; opacity:0; transition:opacity .3s; flex-shrink:0; }
+.typing-r.show { opacity:1; }
+.tdots { display:flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 13px; }
+.dot { width:5px; height:5px; background:var(--gold); border-radius:50%; animation:bn 1.2s ease-in-out infinite; }
+.dot:nth-child(2){animation-delay:.15s;}.dot:nth-child(3){animation-delay:.3s;}
+@keyframes bn{0%,60%,100%{transform:translateY(0);opacity:.3;}30%{transform:translateY(-5px);opacity:1;}}
+
+.vs-bar { text-align:center; font-size:9px; font-weight:600; letter-spacing:1.5px; color:var(--grey2); padding:4px; display:none; flex-shrink:0; text-transform:uppercase; }
+.qr-wrap { display:flex; gap:6px; padding:8px 16px; overflow-x:auto; scrollbar-width:none; flex-shrink:0; }
+.qr-wrap::-webkit-scrollbar{display:none;}
+.qr { white-space:nowrap; padding:8px 14px; border-radius:20px; background:var(--card); border:1px solid var(--line); color:var(--grey1); font-size:12px; font-weight:500; cursor:pointer; transition:all .2s; flex-shrink:0; }
+.qr:active { background:var(--gold-d); border-color:var(--gold-b); color:var(--gold); }
+
+.inp-row { padding:8px 16px 16px; display:flex; gap:8px; align-items:center; border-top:1px solid var(--line); flex-shrink:0; }
+.cinput { flex:1; background:var(--card); border:1.5px solid var(--line); border-radius:24px; padding:12px 18px; color:var(--white); font-family:var(--font); font-size:14px; outline:none; transition:border-color .2s; }
+.cinput:focus { border-color:var(--gold-b); }
+.cinput::placeholder { color:var(--grey2); }
+.send { width:42px; height:42px; border-radius:50%; background:var(--gold); border:none; color:#0f0f13; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; }
+.send:active { transform:scale(.92); }
+.send:disabled { opacity:.4; cursor:not-allowed; }
+
+/* ============================================================
+   HABITS
+   ============================================================ */
+#habits { background:var(--bg); }
+.week-strip { display:flex; gap:5px; padding:14px 16px 0; }
+.day-c { flex:1; text-align:center; }
+.day-l { font-size:8px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--grey2); margin-bottom:5px; }
+.day-d { width:100%; aspect-ratio:1; border-radius:8px; background:var(--card2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:var(--grey2); transition:all .2s; }
+.day-d.done { background:var(--gold); border-color:var(--gold); color:#0f0f13; }
+.day-d.today { border-color:var(--gold-b); color:var(--gold); }
+
+.hab-list { padding:12px 16px; display:flex; flex-direction:column; gap:7px; }
+.hc {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:14px 16px; display:flex; align-items:center; gap:12px;
+  cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+}
+.hc:active { transform:scale(.98); }
+.hc::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--hc, var(--gold)); }
+.hc.done { opacity:.45; }
+.hc.done::before { background:var(--green); }
+.hc-icon { font-size:24px; flex-shrink:0; }
+.hc-name { font-size:14px; font-weight:600; color:var(--white); margin-bottom:2px; }
+.hc-desc { font-size:11px; color:var(--grey2); }
+.hc-streak { font-size:10px; font-weight:700; color:var(--gold); margin-top:3px; }
+.hc-toggle { width:26px; height:26px; border-radius:50%; border:2px solid var(--grey3); background:none; color:var(--grey2); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; margin-left:auto; }
+.hc.done .hc-toggle { background:var(--green); border-color:var(--green); color:#fff; }
+
+.add-hab-btn { margin:0 16px 16px; width:calc(100% - 32px); padding:14px; background:none; border:1.5px dashed var(--grey3); border-radius:var(--r-lg); color:var(--grey2); font-family:var(--font); font-size:14px; font-weight:500; cursor:pointer; transition:all .2s; }
+.add-hab-btn:active { border-color:var(--gold-b); color:var(--gold); }
+
+/* ============================================================
+   MEDITATION
+   ============================================================ */
+#meditation { background:var(--bg); }
+.med-list { padding:12px 16px; display:flex; flex-direction:column; gap:7px; }
+.mc {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:16px; display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+}
+.mc:active { transform:scale(.98); }
+.mc::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--mc, var(--blue)); }
+.mc-icon-wrap { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.mc-name { font-size:14px; font-weight:700; color:var(--white); margin-bottom:3px; }
+.mc-desc { font-size:11px; color:var(--grey2); margin-bottom:6px; }
+.mc-tags { display:flex; gap:5px; }
+.mc-tag { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; padding:2px 7px; border-radius:5px; background:var(--card2); color:var(--grey2); }
+
+/* SESSION OVERLAY */
+.med-overlay {
+  position:absolute; inset:0; z-index:50;
+  background:#06080f;
+  display:flex; flex-direction:column; align-items:center;
+  opacity:0; pointer-events:none; transition:opacity .4s;
+}
+.med-overlay.active { opacity:1; pointer-events:all; }
+.med-overlay::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 45%, rgba(91,141,238,.1) 0%, transparent 70%); pointer-events:none; }
+
+.med-x { position:absolute; top:52px; left:18px; background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:50%; width:36px; height:36px; color:var(--grey2); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; transition:all .2s; }
+.med-snd { position:absolute; top:52px; right:18px; background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:50%; width:36px; height:36px; color:var(--grey2); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; transition:all .2s; }
+.med-snd.on { background:var(--blue-d); border-color:var(--blue-b); color:var(--blue); }
+
+.med-s-name { font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.4); margin-top:98px; z-index:2; }
+
+.br-outer { width:190px; height:190px; border-radius:50%; border:1px solid rgba(91,141,238,.1); display:flex; align-items:center; justify-content:center; margin:24px 0 16px; z-index:2; }
+.br-mid { width:152px; height:152px; border-radius:50%; border:1px solid rgba(91,141,238,.15); display:flex; align-items:center; justify-content:center; }
+.br-circle { width:106px; height:106px; border-radius:50%; background:radial-gradient(circle, rgba(91,141,238,.35) 0%, rgba(91,141,238,.08) 70%); border:2px solid rgba(91,141,238,.4); box-shadow:0 0 24px rgba(91,141,238,.15); display:flex; align-items:center; justify-content:center; transition:transform 4s ease-in-out, box-shadow 4s ease-in-out, background 4s, border-color 4s; }
+.br-circle.inhale { transform:scale(1.34); box-shadow:0 0 50px rgba(91,141,238,.3); }
+.br-circle.hold { transform:scale(1.34); background:radial-gradient(circle,rgba(156,111,222,.35) 0%,rgba(156,111,222,.08) 70%); border-color:rgba(156,111,222,.4); box-shadow:0 0 50px rgba(156,111,222,.3); }
+.br-circle.exhale { transform:scale(1); box-shadow:0 0 14px rgba(91,141,238,.1); }
+.br-em { font-size:30px; }
+
+.br-phase { font-size:11px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--white); z-index:2; min-height:20px; }
+.br-count { font-size:42px; font-weight:800; color:rgba(91,141,238,.8); z-index:2; line-height:1; font-variant-numeric:tabular-nums; }
+.br-hint { font-size:12px; color:var(--grey2); z-index:2; margin-top:2px; font-style:italic; }
+
+.guide-box { z-index:2; margin:14px 24px 0; background:rgba(255,255,255,.03); border:1px solid var(--line2); border-radius:var(--r-lg); padding:13px 16px; min-height:52px; display:flex; align-items:center; justify-content:center; }
+.guide-txt { font-size:12px; color:rgba(255,255,255,.55); text-align:center; line-height:1.65; font-style:italic; transition:opacity .5s; }
+
+.med-prog-wrap { z-index:2; width:calc(100% - 48px); margin-top:14px; }
+.med-prog-labels { display:flex; justify-content:space-between; font-size:9px; font-weight:600; color:var(--grey2); margin-bottom:5px; }
+.med-prog-bg { height:3px; background:rgba(255,255,255,.05); border-radius:2px; overflow:hidden; }
+.med-prog-fill { height:100%; background:linear-gradient(90deg, var(--blue), var(--purple)); border-radius:2px; width:0%; transition:width 1s linear; }
+
+.snd-row { z-index:2; display:flex; gap:6px; margin-top:12px; }
+.snd-opt { padding:6px 12px; border-radius:18px; background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--grey2); font-size:11px; font-weight:500; cursor:pointer; transition:all .2s; }
+.snd-opt.a { background:var(--blue-d); border-color:var(--blue-b); color:var(--blue); }
+
+.med-play { z-index:2; margin-top:16px; width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg, var(--blue), #2573e8); border:none; color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(91,141,238,.28); transition:all .2s; }
+.med-play:active { transform:scale(.92); }
+
+/* ============================================================
+   LESSONS
+   ============================================================ */
+#learn { background:var(--bg); }
+.lesson-featured {
+  margin:14px 16px 0;
+  background:linear-gradient(135deg, var(--green-d), rgba(76,175,125,.03));
+  border:1.5px solid rgba(76,175,125,.25);
+  border-radius:var(--r-xl); padding:18px; cursor:pointer; transition:all .2s;
+}
+.lesson-featured:active { transform:scale(.98); }
+.lf-badge { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--green); margin-bottom:8px; }
+.lf-title { font-family:var(--serif); font-size:20px; color:var(--white); margin-bottom:5px; }
+.lf-desc { font-size:12px; color:var(--grey1); line-height:1.55; margin-bottom:12px; }
+.lf-play { display:inline-flex; align-items:center; gap:8px; background:var(--green); border:none; border-radius:20px; padding:9px 18px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+.lf-play:active { transform:scale(.95); }
+
+.sci-card { margin:0 16px 8px; background:var(--blue-d); border:1px solid var(--blue-b); border-radius:var(--r-lg); padding:14px 16px; }
+.sci-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--blue); margin-bottom:6px; }
+.sci-text { font-size:13px; color:var(--grey1); line-height:1.6; }
+.sci-src { font-size:10px; color:var(--grey2); margin-top:6px; font-style:italic; }
+
+.lesson-list { padding:0 16px; display:flex; flex-direction:column; gap:7px; }
+.lc {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:14px 16px; display:flex; align-items:center; gap:12px;
+  cursor:pointer; transition:all .2s;
+}
+.lc:active { transform:scale(.98); }
+.lc-icon { width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.lc-name { font-size:13px; font-weight:600; color:var(--white); margin-bottom:2px; }
+.lc-auth { font-size:11px; color:var(--grey2); }
+.lc-xp { font-size:11px; font-weight:700; color:var(--gold); margin-top:3px; }
+.lc-arrow { color:var(--grey2); font-size:18px; margin-left:auto; }
+
+/* LESSON OVERLAY */
+.lesson-overlay {
+  position:absolute; inset:0; z-index:60;
+  background:var(--bg);
+  display:flex; flex-direction:column;
+  opacity:0; pointer-events:none;
+  transition:opacity .3s, transform .3s;
+  transform:translateY(16px);
+}
+.lesson-overlay.active { opacity:1; pointer-events:all; transform:translateY(0); }
+.lo-top {
+  padding:16px 20px 14px;
+  background:linear-gradient(180deg, var(--green-d) 0%, transparent 100%);
+  border-bottom:1px solid var(--line); flex-shrink:0;
+}
+.lo-close-btn { display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:20px; color:var(--grey1); font-size:12px; font-weight:600; cursor:pointer; padding:6px 14px; margin-bottom:12px; transition:all .2s; }
+.lo-close-btn:active { background:var(--card2); }
+.lo-meta-row { display:flex; align-items:center; gap:12px; }
+.lo-icon-box { width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; }
+.lo-badge { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--green); margin-bottom:3px; }
+.lo-title { font-size:16px; font-weight:700; color:var(--white); line-height:1.2; }
+.lo-author { font-size:11px; color:var(--grey2); margin-top:2px; }
+
+/* Narrator bar */
+.narrator-bar {
+  display:none; align-items:center; gap:10px;
+  margin-top:12px; background:var(--blue-d);
+  border:1px solid var(--blue-b); border-radius:var(--r-md);
+  padding:10px 14px;
+}
+.narrator-bar.show { display:flex; }
+.narr-play { width:38px; height:38px; border-radius:50%; background:var(--blue); border:none; color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; box-shadow:0 4px 12px rgba(91,141,238,.3); }
+.narr-play:active { transform:scale(.9); }
+.narr-stop { width:32px; height:32px; border-radius:50%; background:var(--card); border:1px solid var(--line); color:var(--grey2); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; }
+.narr-stop:active { transform:scale(.9); }
+.narr-info { flex:1; }
+.narr-lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--blue); margin-bottom:2px; }
+.narr-status { font-size:12px; color:var(--grey1); font-style:italic; }
+
+.lo-body { flex:1; overflow-y:auto; padding:20px 22px 40px; scrollbar-width:none; }
+.lo-body::-webkit-scrollbar { display:none; }
+.lo-body p { font-size:14px; color:var(--grey1); line-height:1.8; margin-bottom:16px; border-radius:8px; padding:4px 8px; transition:background .3s; }
+.lo-body p.reading { background:rgba(91,141,238,.1); color:var(--white); }
+.lo-finish-btn { width:100%; padding:15px; background:var(--green); border:none; border-radius:var(--r-lg); color:#fff; font-family:var(--font); font-size:15px; font-weight:700; cursor:pointer; transition:all .2s; margin-top:8px; }
+.lo-finish-btn:active { transform:scale(.97); }
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+#progress { background:var(--bg); }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 16px; }
+.stat-card { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:16px; position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:.3; }
+.stat-icon { font-size:20px; margin-bottom:8px; }
+.stat-val { font-size:30px; font-weight:800; color:var(--gold); line-height:1; margin-bottom:3px; }
+.stat-lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--grey2); }
+
+.bar-chart { display:flex; align-items:flex-end; gap:5px; height:72px; background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:10px 12px 8px; margin:0 16px; }
+.bc-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; }
+.bc-bar { width:100%; border-radius:3px 3px 0 0; background:linear-gradient(180deg,var(--gold-s),var(--gold)); min-height:3px; }
+.bc-lbl { font-size:7px; font-weight:600; color:var(--grey2); }
+
+.ach-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding:0 16px; }
+.ach { background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); padding:13px 8px; text-align:center; transition:all .2s; }
+.ach.un { border-color:rgba(232,185,79,.2); }
+.ach.lk { opacity:.28; filter:grayscale(1); }
+.ach-ic { font-size:26px; margin-bottom:4px; }
+.ach-nm { font-size:9px; font-weight:600; color:var(--grey1); line-height:1.35; }
+.ach.un .ach-nm { color:var(--gold); }
+
+/* ============================================================
+   REPORT
+   ============================================================ */
+#report { background:var(--bg); }
+.rep-card {
+  margin:14px 16px 0;
+  background:var(--purple-d); border:1.5px solid rgba(156,111,222,.25);
+  border-radius:var(--r-xl); padding:18px;
+}
+.rep-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--purple); margin-bottom:8px; }
+.rep-score { font-family:var(--serif); font-size:28px; color:var(--white); margin-bottom:4px; }
+.rep-desc { font-size:12px; color:var(--grey1); line-height:1.55; margin-bottom:14px; }
+.rep-metrics { display:flex; gap:8px; }
+.rep-m { flex:1; background:rgba(0,0,0,.2); border:1px solid var(--line); border-radius:var(--r-md); padding:10px; text-align:center; }
+.rep-m-val { font-size:22px; font-weight:800; color:var(--gold); line-height:1; }
+.rep-m-lbl { font-size:8px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--grey2); margin-top:3px; }
+
+.rep-insight { margin:8px 16px; background:var(--card); border:1px solid var(--line); border-radius:var(--r-xl); padding:16px; }
+.rep-ins-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--purple); margin-bottom:8px; }
+.rep-ins-text { font-size:13px; color:var(--grey1); line-height:1.65; font-style:italic; }
+
+/* ============================================================
+   MORE SCREEN
+   ============================================================ */
+#more { background:var(--bg); }
+.more-list { padding:12px 16px; display:flex; flex-direction:column; gap:7px; }
+.more-item { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:16px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all .2s; }
+.more-item:active { transform:scale(.98); background:var(--card2); }
+.more-item-icon { font-size:26px; flex-shrink:0; width:40px; text-align:center; }
+.more-item-name { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.more-item-desc { font-size:11px; color:var(--grey2); }
+.more-item-arrow { margin-left:auto; color:var(--grey2); font-size:18px; flex-shrink:0; }
+
+.premium-block { margin:4px 16px 16px; background:linear-gradient(135deg, var(--gold-d), rgba(232,185,79,.03)); border:1.5px solid var(--gold-b); border-radius:var(--r-xl); padding:20px; }
+.prem-title { font-family:var(--serif); font-size:22px; color:var(--gold); margin-bottom:5px; }
+.prem-desc { font-size:12px; color:var(--grey1); line-height:1.6; margin-bottom:16px; }
+.prem-features { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.prem-f { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--grey1); }
+.prem-f-dot { width:5px; height:5px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+
+/* ============================================================
+   DEEP WORK
+   ============================================================ */
+#deepwork { background:var(--bg); }
+.dw-overlay { position:absolute; inset:0; background:#06080c; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .4s; z-index:50; }
+.dw-overlay.active { opacity:1; pointer-events:all; }
+.dw-overlay::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 40% at 50% 50%, rgba(239,83,80,.07) 0%, transparent 70%); pointer-events:none; }
+.dw-x { position:absolute; top:52px; left:18px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:50%; width:36px; height:36px; color:var(--grey2); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; }
+.dw-phase-badge { font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase; z-index:2; margin-bottom:0; }
+.dw-phase-badge.work { color:var(--red); }
+.dw-phase-badge.rest { color:var(--green); }
+.dw-ring-wrap { position:relative; z-index:2; margin:8px 0; }
+.dw-ring-wrap svg { transform:rotate(-90deg); }
+.dw-ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.dw-time { font-size:64px; font-weight:800; color:var(--white); line-height:1; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
+.dw-task { font-size:12px; color:var(--grey2); font-style:italic; margin-top:4px; }
+.dw-btns { display:flex; gap:12px; z-index:2; }
+.dw-btn { width:54px; height:54px; border-radius:50%; border:none; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.dw-btn:active { transform:scale(.9); }
+.dw-btn.play { background:var(--red); color:#fff; box-shadow:0 6px 20px rgba(239,83,80,.3); }
+.dw-btn.alt { background:var(--card); color:var(--grey2); }
+.dw-stats { display:flex; gap:8px; z-index:2; margin-top:8px; }
+.dw-stat { background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:var(--r-md); padding:7px 14px; font-size:11px; font-weight:600; color:var(--grey1); }
+
+.dw-sessions { padding:12px 16px; display:flex; flex-direction:column; gap:7px; }
+.dwc { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .2s; position:relative; overflow:hidden; }
+.dwc:active { transform:scale(.98); }
+.dwc::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--dwc, var(--red)); }
+.dwc-icon { font-size:26px; flex-shrink:0; }
+.dwc-name { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.dwc-desc { font-size:11px; color:var(--grey2); }
+.dwc-xp { margin-left:auto; font-size:11px; font-weight:700; color:var(--gold); background:var(--gold-d); border:1px solid var(--gold-b); border-radius:8px; padding:3px 9px; white-space:nowrap; }
+
+/* ============================================================
+   JOURNAL
+   ============================================================ */
+#journal { background:var(--bg); }
+.jn-prompt-card { margin:14px 16px 0; background:var(--green-d); border:1.5px solid rgba(76,175,125,.2); border-radius:var(--r-xl); padding:16px; }
+.jn-prompt-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--green); margin-bottom:7px; }
+.jn-prompt-text { font-family:var(--serif); font-size:15px; font-style:italic; color:var(--grey1); line-height:1.6; }
+.jn-textarea { width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:var(--r-lg); padding:16px; color:var(--white); font-family:var(--font); font-size:14px; outline:none; resize:none; height:112px; transition:border-color .2s; line-height:1.65; }
+.jn-textarea:focus { border-color:rgba(76,175,125,.3); }
+.jn-ai-card { background:var(--green-d); border:1px solid rgba(76,175,125,.2); border-radius:var(--r-lg); padding:14px; display:none; }
+.jn-ai-card.show { display:block; }
+.jn-ai-lbl { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--green); margin-bottom:7px; }
+.jn-ai-text { font-size:13px; color:var(--grey1); line-height:1.65; font-style:italic; }
+.jn-entry { background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:14px; }
+.jn-entry-date { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--grey2); margin-bottom:6px; }
+.jn-entry-text { font-size:13px; color:var(--grey1); line-height:1.55; font-style:italic; }
+.jn-entry-ai { font-size:11px; color:var(--green); margin-top:8px; font-style:italic; }
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+@keyframes spin { from{transform:rotate(0deg);}to{transform:rotate(360deg);} }
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="ti">🏆</div>
+  <div><div class="toast-title" id="tt"></div><div class="toast-sub" id="ts"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ONBOARDING
+═══════════════════════════════════════ -->
+<div class="screen" id="onboarding">
+<div class="ob-wrap">
+
+  <!-- Slide 0 — Powitanie -->
+  <div class="ob-slide" id="ob0">
+    <div class="ob-hero">🦅</div>
+    <div class="ob-badge">Dla mężczyzn 30+</div>
+    <div class="ob-title">Twój prywatny<br>AI Coach</div>
+    <div class="ob-desc">Mindset. Produktywność. Dyscyplina.<br>Bez wymówek. Bez zbędnych słów.</div>
+    <div class="ob-dots"><div class="ob-dot a"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+    <button class="btn-primary" onclick="obNext(1)">Zacznijmy →</button>
+  </div>
+
+  <!-- Slide 1 — Imię -->
+  <div class="ob-slide hidden" id="ob1">
+    <div class="ob-hero" style="font-size:56px">👤</div>
+    <div class="ob-title">Jak masz<br>na imię?</div>
+    <div class="ob-desc">Marcus będzie zwracał się do Ciebie osobiście podczas każdej sesji.</div>
+    <input class="ob-input" id="ob-name" placeholder="Twoje imię..." maxlength="20">
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot a"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+    <button class="btn-primary" onclick="obNext(2)">Dalej →</button>
+  </div>
+
+  <!-- Slide 2 — Cel -->
+  <div class="ob-slide hidden" id="ob2">
+    <div class="ob-title" style="margin-bottom:6px">Twój główny<br>cel na 30 dni</div>
+    <div class="ob-desc" style="margin-bottom:16px">Jeden priorytet. Pełne skupienie.</div>
+    <div class="ob-options">
+      <button class="ob-opt" onclick="obSel(this)"><span class="ob-opt-icon">🧠</span>Wzmocnić koncentrację i skupienie</button>
+      <button class="ob-opt" onclick="obSel(this)"><span class="ob-opt-icon">⚡</span>Podnieść poziom energii każdego dnia</button>
+      <button class="ob-opt" onclick="obSel(this)"><span class="ob-opt-icon">🏗️</span>Zbudować żelazną dyscyplinę</button>
+      <button class="ob-opt" onclick="obSel(this)"><span class="ob-opt-icon">🧘</span>Opanować stres i reaktywność</button>
+    </div>
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot a"></div><div class="ob-dot"></div></div>
+    <button class="btn-primary" onclick="obNext(3)">Dalej →</button>
+  </div>
+
+  <!-- Slide 3 — Start -->
+  <div class="ob-slide hidden" id="ob3">
+    <div class="ob-hero">🔥</div>
+    <div class="ob-title" id="ob3-title">Gotowy,<br>Wojowniku?</div>
+    <div class="ob-desc">Twój spersonalizowany plan jest gotowy. Marcus czeka. Czas działać.</div>
+    <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot a"></div></div>
+    <button class="btn-primary" onclick="startApp()">Wchodzę →</button>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="dashboard">
+<div class="sb"><span id="clock">09:41</span><span style="font-weight:700;color:var(--gold);letter-spacing:2px">APEX</span><span>▪▪▪</span></div>
+<div class="scroll">
+
+  <div class="dash-hero">
+    <div class="dash-day" id="dash-day">PONIEDZIAŁEK · 16 MAJA</div>
+    <div class="dash-name" id="dash-name">Dzień dobry,<br>Wojowniku 👋</div>
+    <div class="dash-sub" id="dash-sub">Twój plan na dziś jest gotowy.</div>
+  </div>
+
+  <div class="xp-row">
+    <div class="xp-ring">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5"/>
+        <circle cx="36" cy="36" r="30" fill="none" stroke="#e8b94f" stroke-width="5" stroke-dasharray="188" stroke-dashoffset="49" stroke-linecap="round"/>
+      </svg>
+      <div class="xp-ring-label"><div class="xp-val">74</div><div class="xp-lbl">APEX</div></div>
+    </div>
+    <div class="xp-info">
+      <div class="xp-level">Poziom Alfa</div>
+      <div class="xp-bar-wrap"><div class="xp-bar"></div></div>
+      <div style="font-size:11px;color:var(--grey2);margin-bottom:6px">1840 / 2500 XP do Poziomu Beta</div>
+      <div class="xp-streak">🔥 7 dni z rzędu</div>
+    </div>
+  </div>
+
+  <!-- Check-in banner -->
+  <div class="ci-banner" id="ci-banner" onclick="switchTab('checkin')">
+    <div class="ci-banner-icon">☀️</div>
+    <div>
+      <div class="ci-banner-title">Poranny Check-in</div>
+      <div class="ci-banner-sub">Ustaw intencję na dziś · 2 minuty</div>
+    </div>
+    <div class="ci-banner-arrow">›</div>
+  </div>
+
+  <!-- AI Plan -->
+  <div class="sec-lbl">Plan Marcusa · AI</div>
+  <div class="plan-wrap">
+    <div class="plan-header">
+      <div class="plan-title">Twój plan na dziś</div>
+      <div class="plan-tag" id="plan-prog">0 / 4</div>
+    </div>
+    <div class="plan-items" id="plan-items">
+      <div class="pi" onclick="togglePlan(this)"><div class="pi-check"></div><div class="pi-text">Poranny check-in (2 min)</div><div class="pi-xp">+20 XP</div></div>
+      <div class="pi" onclick="togglePlan(this)"><div class="pi-check"></div><div class="pi-text">Medytacja poranna (10 min)</div><div class="pi-xp">+30 XP</div></div>
+      <div class="pi" onclick="togglePlan(this)"><div class="pi-check"></div><div class="pi-text">Deep Work bez przerw (90 min)</div><div class="pi-xp">+50 XP</div></div>
+      <div class="pi" onclick="togglePlan(this)"><div class="pi-check"></div><div class="pi-text">Wieczorny wpis w dzienniku</div><div class="pi-xp">+25 XP</div></div>
+    </div>
+  </div>
+
+  <!-- Pillars -->
+  <div class="sec-lbl">Filary Rozwoju</div>
+  <div class="pillars-grid">
+    <div class="pillar-card" style="--pc:#e8b94f"><div class="pc-icon">🧠</div><div class="pc-name">Mindset</div><div class="pc-bar"><div class="pc-fill" style="width:78%"></div></div><div class="pc-pct">78%</div></div>
+    <div class="pillar-card" style="--pc:#ef5350"><div class="pc-icon">⚡</div><div class="pc-name">Energia</div><div class="pc-bar"><div class="pc-fill" style="width:65%;background:#ef5350"></div></div><div class="pc-pct">65%</div></div>
+    <div class="pillar-card" style="--pc:#5b8dee"><div class="pc-icon">🎯</div><div class="pc-name">Fokus</div><div class="pc-bar"><div class="pc-fill" style="width:82%;background:#5b8dee"></div></div><div class="pc-pct">82%</div></div>
+    <div class="pillar-card" style="--pc:#4caf7d"><div class="pc-icon">🏗️</div><div class="pc-name">Dyscyplina</div><div class="pc-bar"><div class="pc-fill" style="width:70%;background:#4caf7d"></div></div><div class="pc-pct">70%</div></div>
+  </div>
+
+  <!-- Quote -->
+  <div class="sec-lbl">Cytat dnia</div>
+  <div class="quote-wrap">
+    <div class="quote-card">
+      <div class="quote-text" id="daily-quote"></div>
+      <div class="quote-author">Marcus Aurelius</div>
+    </div>
+  </div>
+
+</div>
+<div class="nav">
+  <button class="nb active" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CHECK-IN
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="checkin">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">CHECK-IN</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head">
+    <h1>Poranny Check-in</h1>
+    <p>2 minuty które ustawiają cały dzień.</p>
+  </div>
+
+  <div class="sec-lbl">Jak się czujesz?</div>
+  <div class="ci-block">
+    <div class="mood-row">
+      <button class="mood-btn" onclick="selMood(this,1)"><span class="mood-em">😤</span><span class="mood-lb">Źle</span></button>
+      <button class="mood-btn" onclick="selMood(this,2)"><span class="mood-em">😐</span><span class="mood-lb">Słabo</span></button>
+      <button class="mood-btn" onclick="selMood(this,3)"><span class="mood-em">🙂</span><span class="mood-lb">OK</span></button>
+      <button class="mood-btn" onclick="selMood(this,4)"><span class="mood-em">😊</span><span class="mood-lb">Dobrze</span></button>
+      <button class="mood-btn" onclick="selMood(this,5)"><span class="mood-em">🔥</span><span class="mood-lb">Świetnie</span></button>
+    </div>
+  </div>
+
+  <div class="sec-lbl">Poziom energii</div>
+  <div class="ci-block">
+    <div class="energy-row">
+      <button class="en-btn" onclick="selEn(this,1)">🪫</button>
+      <button class="en-btn" onclick="selEn(this,2)">🔋</button>
+      <button class="en-btn" onclick="selEn(this,3)">⚡</button>
+      <button class="en-btn" onclick="selEn(this,4)">🚀</button>
+    </div>
+  </div>
+
+  <div class="sec-lbl">Jeden cel na dziś</div>
+  <div class="ci-block">
+    <input class="ci-input" id="ci-goal" placeholder="Napisz jeden konkretny cel...">
+  </div>
+
+  <div class="ci-ai-wrap" id="ci-ai-wrap">
+    <div class="ci-ai-card">
+      <div class="ci-ai-lbl">🦅 Marcus odpowiada</div>
+      <div class="ci-ai-text" id="ci-ai-text"></div>
+    </div>
+  </div>
+
+  <div style="padding:0 16px 16px">
+    <button class="btn-primary" id="ci-submit" onclick="submitCI()">Wyślij do Marcusa →</button>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb active" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CHALLENGES
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="challenges">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">WYZWANIA</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Wyzwania 30-dni</h1><p>Małe piekło. Wielka transformacja.</p></div>
+
+  <div class="sec-lbl">Aktywne wyzwanie</div>
+  <div class="active-challenge">
+    <div class="ac-badge">🔥 Dzień 7 z 30</div>
+    <div class="ac-title">30 Dni Bez Wymówek</div>
+    <div class="ac-desc">Każdego dnia wykonujesz jedno trudne zadanie, którego normalnie byś uniknął.</div>
+    <div class="ac-prog-labels"><span>Postęp</span><span>7 / 30 dni</span></div>
+    <div class="ac-prog-bar"><div class="ac-prog-fill" style="width:23%"></div></div>
+    <div class="ac-task" id="ch-task">Zadzwoń do osoby, z którą unikałeś kontaktu.</div>
+  </div>
+
+  <div class="sec-lbl">Dostępne wyzwania</div>
+  <div class="ch-list">
+    <div class="ch-card" style="--ch-c:#5b8dee">
+      <div class="ch-card-accent"></div>
+      <div class="ch-card-row"><div class="ch-card-icon">🌅</div><div><div class="ch-card-name">Poranny Wojownik</div><div class="ch-card-days">30 dni · wstajesz o 5:30</div></div></div>
+      <div class="ch-card-desc">Pierwsze 60 minut należy do Ciebie. Medytacja, ruch, plan dnia — zanim świat Cię dopadnie.</div>
+      <div class="ch-card-footer"><div class="ch-tags"><span class="ch-tag">Dyscyplina</span><span class="ch-tag">Energia</span></div><button class="join-btn" onclick="joinCh(this)">+ Dołącz</button></div>
+    </div>
+    <div class="ch-card" style="--ch-c:#9c6fde">
+      <div class="ch-card-accent"></div>
+      <div class="ch-card-row"><div class="ch-card-icon">📵</div><div><div class="ch-card-name">Detoks Cyfrowy</div><div class="ch-card-days">21 dni · zero social do 12:00</div></div></div>
+      <div class="ch-card-desc">Telefon w szufladzie podczas pracy. Odzyskujesz uwagę, czas i skupienie.</div>
+      <div class="ch-card-footer"><div class="ch-tags"><span class="ch-tag">Fokus</span><span class="ch-tag">Mindset</span></div><button class="join-btn" onclick="joinCh(this)">+ Dołącz</button></div>
+    </div>
+    <div class="ch-card" style="--ch-c:#4caf7d">
+      <div class="ch-card-accent"></div>
+      <div class="ch-card-row"><div class="ch-card-icon">💪</div><div><div class="ch-card-name">Żelazne Ciało</div><div class="ch-card-days">30 dni · min. 30 min ruchu</div></div></div>
+      <div class="ch-card-desc">Codziennie minimum 30 minut aktywności. Budujesz silnik na resztę życia.</div>
+      <div class="ch-card-footer"><div class="ch-tags"><span class="ch-tag">Energia</span><span class="ch-tag">Zdrowie</span></div><button class="join-btn" onclick="joinCh(this)">+ Dołącz</button></div>
+    </div>
+    <div class="ch-card" style="--ch-c:#e8b94f">
+      <div class="ch-card-accent"></div>
+      <div class="ch-card-row"><div class="ch-card-icon">📚</div><div><div class="ch-card-name">Pożeracz Wiedzy</div><div class="ch-card-days">30 dni · 20 stron dziennie</div></div></div>
+      <div class="ch-card-desc">Po 30 dniach masz nawyk czytania 1 książki tygodniowo — do końca życia.</div>
+      <div class="ch-card-footer"><div class="ch-tags"><span class="ch-tag">Wiedza</span><span class="ch-tag">Nawyk</span></div><button class="join-btn" onclick="joinCh(this)">+ Dołącz</button></div>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb active" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LEAGUE
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="league">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">LIGA</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Liga Tygodniowa</h1><p>Rywalizacja wyostrza dyscyplinę.</p></div>
+  <div class="lg-my-card">
+    <div class="lg-my-rank">#4</div>
+    <div><div class="lg-my-name" id="my-lg-name">TY</div><div class="lg-my-sub">Liga Srebrna · Tydzień 3</div></div>
+    <div class="lg-my-xp">1840 XP</div>
+  </div>
+  <div class="lg-tabs">
+    <button class="lg-tab a" onclick="lgTab(this,'w')">Tygodniowa</button>
+    <button class="lg-tab" onclick="lgTab(this,'m')">Miesięczna</button>
+    <button class="lg-tab" onclick="lgTab(this,'f')">Znajomi</button>
+  </div>
+  <div class="lg-list" id="lg-list"></div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb active" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MORE
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="more">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">MENU</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Więcej</h1><p>Wszystkie narzędzia Marcusa.</p></div>
+  <div class="more-list">
+    <div class="more-item" onclick="switchTab('habits')"><div class="more-item-icon">🔁</div><div><div class="more-item-name">Nawyki</div><div class="more-item-desc">Tracker i serie dni z rzędu</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('meditation')"><div class="more-item-icon">🧘</div><div><div class="more-item-name">Medytacja</div><div class="more-item-desc">Sesje z dźwiękiem i prowadzeniem</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('deepwork')"><div class="more-item-icon">🍅</div><div><div class="more-item-name">Deep Work</div><div class="more-item-desc">Timer Pomodoro + ambient</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('learn')"><div class="more-item-icon">🎙️</div><div><div class="more-item-name">Lekcja Dnia</div><div class="more-item-desc">Micro-learning z lektorem AI</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('coach')"><div class="more-item-icon">🦅</div><div><div class="more-item-name">Coach Marcus</div><div class="more-item-desc">Czat AI + tryb głosowy 24/7</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('journal')"><div class="more-item-icon">✍️</div><div><div class="more-item-name">Dziennik</div><div class="more-item-desc">Refleksja z odpowiedzią AI</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('report')"><div class="more-item-icon">📊</div><div><div class="more-item-name">Raport Tygodniowy</div><div class="more-item-desc">Analiza AI i wzorce</div></div><div class="more-item-arrow">›</div></div>
+    <div class="more-item" onclick="switchTab('progress')"><div class="more-item-icon">📈</div><div><div class="more-item-name">Postęp</div><div class="more-item-desc">Statystyki i osiągnięcia</div></div><div class="more-item-arrow">›</div></div>
+  </div>
+  <div class="premium-block">
+    <div class="prem-title">Apex Premium</div>
+    <div class="prem-desc">Odblokuj pełen potencjał swojego coachingu.</div>
+    <div class="prem-features">
+      <div class="prem-f"><div class="prem-f-dot"></div>Spersonalizowany plan AI bez limitu</div>
+      <div class="prem-f"><div class="prem-f-dot"></div>Coach Marcus 24/7 bez ograniczeń</div>
+      <div class="prem-f"><div class="prem-f-dot"></div>Ekskluzywne wyzwania 30-dniowe</div>
+      <div class="prem-f"><div class="prem-f-dot"></div>Tygodniowe raporty AI</div>
+      <div class="prem-f"><div class="prem-f-dot"></div>Brak reklam</div>
+    </div>
+    <button class="btn-primary" onclick="showToast('💎','Apex Premium','29 zł / mies · 7 dni gratis')">Zacznij 7 dni za darmo →</button>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     HABITS
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="habits">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">NAWYKI</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Nawyki</h1><p>Małe działania. Wielkie rezultaty.</p></div>
+  <div class="week-strip" id="week-strip"></div>
+  <div class="sec-lbl">Aktywne nawyki</div>
+  <div class="hab-list">
+    <div class="hc" style="--hc:#e8b94f" onclick="toggleH(this)"><div class="hc-icon">🧘</div><div style="flex:1"><div class="hc-name">Medytacja</div><div class="hc-desc">10 minut każdego ranka</div><div class="hc-streak">🔥 7 dni z rzędu</div></div><button class="hc-toggle">✓</button></div>
+    <div class="hc" style="--hc:#5b8dee" onclick="toggleH(this)"><div class="hc-icon">📖</div><div style="flex:1"><div class="hc-name">Czytanie</div><div class="hc-desc">20 stron dziennie bez wyjątków</div><div class="hc-streak">🔥 12 dni z rzędu</div></div><button class="hc-toggle">✓</button></div>
+    <div class="hc" style="--hc:#ef5350" onclick="toggleH(this)"><div class="hc-icon">💪</div><div style="flex:1"><div class="hc-name">Trening</div><div class="hc-desc">Minimum 30 min aktywności</div><div class="hc-streak">🔥 4 dni z rzędu</div></div><button class="hc-toggle">✓</button></div>
+    <div class="hc" style="--hc:#4caf7d" onclick="toggleH(this)"><div class="hc-icon">✍️</div><div style="flex:1"><div class="hc-name">Dziennik</div><div class="hc-desc">5 minut wieczornej refleksji</div><div class="hc-streak">🔥 3 dni z rzędu</div></div><button class="hc-toggle">✓</button></div>
+    <div class="hc" style="--hc:#9c6fde" onclick="toggleH(this)"><div class="hc-icon">🚫</div><div style="flex:1"><div class="hc-name">Zero social media</div><div class="hc-desc">Bez scrollowania przed 10:00</div><div class="hc-streak">🔥 2 dni z rzędu</div></div><button class="hc-toggle">✓</button></div>
+  </div>
+  <button class="add-hab-btn" onclick="showToast('➕','Nowy nawyk','Funkcja wkrótce!')">+ Dodaj nowy nawyk</button>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MEDITATION
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="meditation">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">MEDYTACJA</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Medytacja</h1><p>Spokój to fundament siły.</p></div>
+  <div class="sec-lbl">Wybierz sesję</div>
+  <div class="med-list">
+    <div class="mc" style="--mc:#5b8dee" onclick="startMed('Poranny Reset','🌅',5,'4-4-4')"><div class="mc-icon-wrap" style="background:var(--blue-d);border:1px solid var(--blue-b)">🌅</div><div><div class="mc-name">Poranny Reset</div><div class="mc-desc">Czyści umysł. Ustawia intencję dnia.</div><div class="mc-tags"><span class="mc-tag">5 min</span><span class="mc-tag">4-4-4</span><span class="mc-tag">Start dnia</span></div></div></div>
+    <div class="mc" style="--mc:#9c6fde" onclick="startMed('Głęboki Fokus','🎯',10,'4-7-8')"><div class="mc-icon-wrap" style="background:var(--purple-d);border:1px solid rgba(156,111,222,.25)">🎯</div><div><div class="mc-name">Głęboki Fokus</div><div class="mc-desc">Wchodzisz w stan przepływu.</div><div class="mc-tags"><span class="mc-tag">10 min</span><span class="mc-tag">4-7-8</span><span class="mc-tag">Flow</span></div></div></div>
+    <div class="mc" style="--mc:#4caf7d" onclick="startMed('Redukcja Stresu','🌊',7,'box')"><div class="mc-icon-wrap" style="background:var(--green-d);border:1px solid rgba(76,175,125,.25)">🌊</div><div><div class="mc-name">Redukcja Stresu</div><div class="mc-desc">Box breathing — technika Navy SEALs.</div><div class="mc-tags"><span class="mc-tag">7 min</span><span class="mc-tag">Box</span><span class="mc-tag">Stres</span></div></div></div>
+    <div class="mc" style="--mc:#e8b94f" onclick="startMed('Wieczorny Przegląd','🌙',8,'4-4-4')"><div class="mc-icon-wrap" style="background:var(--gold-d);border:1px solid var(--gold-b)">🌙</div><div><div class="mc-name">Wieczorny Przegląd</div><div class="mc-desc">Kończysz dzień świadomie.</div><div class="mc-tags"><span class="mc-tag">8 min</span><span class="mc-tag">4-4-4</span><span class="mc-tag">Wieczór</span></div></div></div>
+  </div>
+</div>
+
+<!-- SESSION OVERLAY -->
+<div class="med-overlay" id="med-overlay">
+  <button class="med-x" onclick="stopMed()">✕</button>
+  <button class="med-snd on" id="snd-btn" onclick="toggleSnd()">🔊</button>
+  <div class="med-s-name" id="med-s-name">PORANNY RESET</div>
+  <div class="br-outer"><div class="br-mid"><div class="br-circle" id="br-circle"><span class="br-em" id="br-em">🌬️</span></div></div></div>
+  <div class="br-phase" id="br-phase">GOTOWY?</div>
+  <div class="br-count" id="br-count">—</div>
+  <div class="br-hint" id="br-hint">Naciśnij start</div>
+  <div class="guide-box"><div class="guide-txt" id="guide-txt">Znajdź wygodną pozycję. Wyprostuj plecy.</div></div>
+  <div class="med-prog-wrap">
+    <div class="med-prog-labels"><span id="mel">0:00</span><span id="mtot">5:00</span></div>
+    <div class="med-prog-bg"><div class="med-prog-fill" id="med-prog"></div></div>
+  </div>
+  <div class="snd-row">
+    <button class="snd-opt a" id="so-bowl" onclick="setSnd('bowl')">🔔 Miska</button>
+    <button class="snd-opt" id="so-rain" onclick="setSnd('rain')">🌧️ Deszcz</button>
+    <button class="snd-opt" id="so-ocean" onclick="setSnd('ocean')">🌊 Ocean</button>
+    <button class="snd-opt" id="so-silence" onclick="setSnd('silence')">🤫 Cisza</button>
+  </div>
+  <button class="med-play" id="med-play-btn" onclick="toggleMedPlay()">▶</button>
+</div>
+
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LESSONS
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="learn">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">LEKCJE</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Lekcja Dnia</h1><p>3 minuty wiedzy. Efekt przez całe życie.</p></div>
+
+  <div class="lesson-featured" onclick="playLesson(0)">
+    <div class="lf-badge">🎙️ Dzisiejsza lekcja Marcusa</div>
+    <div class="lf-title">Jak działa głęboka praca</div>
+    <div class="lf-desc">Cal Newport odkrył że 4 godziny skupienia zastępują 8 godzin pracy powierzchownej.</div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button class="lf-play">▶ Czytaj z lektorem</button>
+      <span style="font-size:11px;font-weight:700;color:var(--gold)">+15 XP</span>
+    </div>
+  </div>
+
+  <div class="sec-lbl">Nauka za tym stoi</div>
+  <div class="sci-card">
+    <div class="sci-lbl">🧠 Atomic Habits · James Clear</div>
+    <div class="sci-text">1% poprawy każdego dnia = 37× lepszy wynik po roku. Systemy pokonują cele — skup się na tożsamości.</div>
+    <div class="sci-src">Źródło: Atomic Habits, James Clear · 2018</div>
+  </div>
+
+  <div class="sec-lbl">Biblioteka lekcji</div>
+  <div class="lesson-list">
+    <div class="lc" onclick="playLesson(1)"><div class="lc-icon" style="background:var(--red-d);border:1px solid rgba(239,83,80,.2)">⚡</div><div style="flex:1"><div class="lc-name">Ultradian rhythm</div><div class="lc-auth">Andrew Huberman</div><div class="lc-xp">+15 XP</div></div><div class="lc-arrow">›</div></div>
+    <div class="lc" onclick="playLesson(2)"><div class="lc-icon" style="background:var(--purple-d);border:1px solid rgba(156,111,222,.2)">🏛️</div><div style="flex:1"><div class="lc-name">Stoicka reaktywność</div><div class="lc-auth">Marcus Aurelius</div><div class="lc-xp">+15 XP</div></div><div class="lc-arrow">›</div></div>
+    <div class="lc" onclick="playLesson(3)"><div class="lc-icon" style="background:var(--blue-d);border:1px solid var(--blue-b)">🌊</div><div style="flex:1"><div class="lc-name">Flow State</div><div class="lc-auth">Csikszentmihalyi</div><div class="lc-xp">+20 XP</div></div><div class="lc-arrow">›</div></div>
+    <div class="lc" onclick="playLesson(4)"><div class="lc-icon" style="background:var(--gold-d);border:1px solid var(--gold-b)">🔁</div><div style="flex:1"><div class="lc-name">Habit Stacking</div><div class="lc-auth">James Clear</div><div class="lc-xp">+15 XP</div></div><div class="lc-arrow">›</div></div>
+    <div class="lc" onclick="playLesson(5)"><div class="lc-icon" style="background:var(--red-d);border:1px solid rgba(239,83,80,.2)">🏆</div><div style="flex:1"><div class="lc-name">Ego jest wrogiem</div><div class="lc-auth">Ryan Holiday</div><div class="lc-xp">+20 XP</div></div><div class="lc-arrow">›</div></div>
+  </div>
+</div>
+
+<!-- LESSON OVERLAY -->
+<div class="lesson-overlay" id="lesson-overlay">
+  <div class="lo-top">
+    <button class="lo-close-btn" onclick="closeLesson()">← Wróć</button>
+    <div class="lo-meta-row">
+      <div class="lo-icon-box" id="lo-icon-box" style="background:var(--green-d);border:1px solid rgba(76,175,125,.2)">📖</div>
+      <div>
+        <div class="lo-badge">Lekcja Marcusa</div>
+        <div class="lo-title" id="lo-title">Ładowanie...</div>
+        <div class="lo-author" id="lo-author"></div>
+      </div>
+    </div>
+    <!-- NARRATOR BAR -->
+    <div class="narrator-bar" id="narrator-bar">
+      <button class="narr-play" id="narr-play-btn" onclick="toggleLessonSpeech()">▶</button>
+      <button class="narr-stop" onclick="stopLessonSpeech()">⏹</button>
+      <div class="narr-info">
+        <div class="narr-lbl">Lektor AI</div>
+        <div class="narr-status" id="narr-status">Naciśnij ▶ aby słuchać</div>
+      </div>
+      <span style="font-size:18px">🎙️</span>
+    </div>
+  </div>
+  <div class="lo-body" id="lo-body">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:14px">
+      <div style="font-size:36px;animation:spin 2s linear infinite">⏳</div>
+      <div style="font-size:14px;color:var(--grey2);font-style:italic">Marcus przygotowuje lekcję...</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     COACH
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="coach">
+<div class="sb" style="flex-shrink:0"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">COACH</span><span></span></div>
+<div class="coach-bar">
+  <div class="coach-av">🦅<div class="coach-online"></div></div>
+  <div>
+    <div class="coach-name">Marcus</div>
+    <div class="coach-status">● Online · Gotowy do pracy</div>
+  </div>
+  <button class="voice-btn" id="voice-btn" onclick="toggleVoice()" title="Tryb głosowy">🎙️</button>
+  <div class="coach-lv">LVL 74</div>
+</div>
+<div class="vs-bar" id="vs-bar"></div>
+<div class="msgs" id="msgs"></div>
+<div class="typing-r" id="typing-r">
+  <div style="width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">🦅</div>
+  <div class="tdots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+</div>
+<div class="qr-wrap">
+  <button class="qr" onclick="sendQ('Jak poprawić produktywność?')">💡 Produktywność</button>
+  <button class="qr" onclick="sendQ('Mam problem z motywacją')">🔥 Motywacja</button>
+  <button class="qr" onclick="sendQ('Jak radzić sobie ze stresem?')">🧘 Stres</button>
+  <button class="qr" onclick="sendQ('Daj mi wyzwanie na dziś')">⚔️ Wyzwanie</button>
+  <button class="qr" onclick="sendQ('Oceń mój tydzień')">📊 Ocena</button>
+</div>
+<div class="inp-row">
+  <input class="cinput" id="cinput" placeholder="Napisz lub użyj głosu..." onkeydown="if(event.key==='Enter')sendMsg()">
+  <button class="send" id="send-btn" onclick="sendMsg()">➤</button>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     DEEP WORK
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="deepwork">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">DEEP WORK</span><span></span></div>
+<div class="dw-overlay" id="dw-overlay">
+  <button class="dw-x" onclick="stopDW()">✕</button>
+  <div class="dw-phase-badge work" id="dw-phase-lbl">GŁĘBOKA PRACA</div>
+  <div class="dw-ring-wrap">
+    <svg width="210" height="210" viewBox="0 0 210 210" style="transform:rotate(-90deg)">
+      <circle cx="105" cy="105" r="94" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="8"/>
+      <circle id="dw-ring" cx="105" cy="105" r="94" fill="none" stroke="#ef5350" stroke-width="8" stroke-dasharray="591" stroke-dashoffset="0" stroke-linecap="round"/>
+    </svg>
+    <div class="dw-ring-center">
+      <div class="dw-time" id="dw-time">25:00</div>
+      <div class="dw-task" id="dw-task">Sesja Pomodoro</div>
+    </div>
+  </div>
+  <div class="dw-btns">
+    <button class="dw-btn alt" onclick="skipDWPhase()">⏭</button>
+    <button class="dw-btn play" id="dw-play-btn" onclick="toggleDW()">▶</button>
+    <button class="dw-btn alt" onclick="stopDW()">⏹</button>
+  </div>
+  <div class="dw-stats">
+    <div class="dw-stat">🍅 <span id="dw-pom">0</span> sesji</div>
+    <div class="dw-stat">⚡ <span id="dw-xp">0</span> XP</div>
+  </div>
+</div>
+<div class="scroll">
+  <div class="ci-head"><h1>Deep Work</h1><p>Głęboka praca buduje mistrzów.</p></div>
+  <div class="sec-lbl">Nauka za tym stoi</div>
+  <div class="sci-card" style="margin:0 16px 0">
+    <div class="sci-lbl">🔬 Dlaczego to działa</div>
+    <div class="sci-text">Technika Pomodoro zwiększa produktywność o 25% przez wymuszenie skupienia. Przerwy co 25 min zapobiegają zmęczeniu poznawczemu i utrzymują dopaminę.</div>
+    <div class="sci-src">Źródło: Francesco Cirillo · potwierdzone University of Illinois 2011</div>
+  </div>
+  <div class="sec-lbl">Wybierz sesję</div>
+  <div class="dw-sessions">
+    <div class="dwc" style="--dwc:#ef5350" onclick="startDW('Pomodoro Classic','🍅',25,5,'Klasyczna sesja 25+5. Fundament głębokiej pracy.')"><div class="dwc-icon">🍅</div><div style="flex:1"><div class="dwc-name">Pomodoro Classic</div><div class="dwc-desc">25 min pracy + 5 min przerwy</div></div><div class="dwc-xp">+50 XP</div></div>
+    <div class="dwc" style="--dwc:#9c6fde" onclick="startDW('Deep Focus','🎯',50,10,'Rozszerzona sesja dla złożonych projektów.')"><div class="dwc-icon">🎯</div><div style="flex:1"><div class="dwc-name">Deep Focus</div><div class="dwc-desc">50 min pracy + 10 min przerwy</div></div><div class="dwc-xp">+90 XP</div></div>
+    <div class="dwc" style="--dwc:#e8b94f" onclick="startDW('Flow State','⚡',90,20,'90 minut — naturalny cykl ultradianowy.')"><div class="dwc-icon">⚡</div><div style="flex:1"><div class="dwc-name">Flow State</div><div class="dwc-desc">90 min pracy + 20 min przerwy</div></div><div class="dwc-xp">+180 XP</div></div>
+    <div class="dwc" style="--dwc:#4caf7d" onclick="startDW('Quick Sprint','🏃',15,3,'Krótka sesja gdy masz mało czasu.')"><div class="dwc-icon">🏃</div><div style="flex:1"><div class="dwc-name">Quick Sprint</div><div class="dwc-desc">15 min pracy + 3 min przerwy</div></div><div class="dwc-xp">+25 XP</div></div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JOURNAL
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="journal">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">DZIENNIK</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Dziennik</h1><p>Marcus przeczyta i odpowie.</p></div>
+  <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+    <div class="jn-prompt-card"><div class="jn-prompt-lbl">💭 Pytanie na dziś</div><div class="jn-prompt-text" id="jn-prompt"></div></div>
+    <textarea class="jn-textarea" id="jn-text" placeholder="Pisz szczerze. To tylko dla Ciebie..."></textarea>
+    <div class="jn-ai-card" id="jn-ai-card"><div class="jn-ai-lbl">🦅 Marcus odpowiada</div><div class="jn-ai-text" id="jn-ai-text"></div></div>
+    <button class="btn-primary" id="jn-submit" onclick="submitJournal()">Wyślij do Marcusa →</button>
+  </div>
+  <div class="sec-lbl">Poprzednie wpisy</div>
+  <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px" id="jn-entries">
+    <div class="jn-entry"><div class="jn-entry-date">Wczoraj · 22:14</div><div class="jn-entry-text">Byłem dziś produktywny przez 4 godziny. Skupiłem się na projekcie bez rozpraszania.</div><div class="jn-entry-ai">🦅 Marcus: Cztery godziny głębokiej pracy to więcej niż robi większość przez cały tydzień. Jutro — pięć.</div></div>
+    <div class="jn-entry"><div class="jn-entry-date">2 dni temu · 21:50</div><div class="jn-entry-text">Miałem problem z koncentracją. Za dużo rozpraszaczy.</div><div class="jn-entry-ai">🦅 Marcus: Dobra diagnoza. Co konkretnie zmienisz jutro rano? Jeden krok.</div></div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     REPORT
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="report">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">RAPORT</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Raport Tygodniowy</h1><p>Marcus przeanalizował Twój tydzień.</p></div>
+  <div class="rep-card">
+    <div class="rep-lbl">📊 Tydzień 20 · 2026</div>
+    <div class="rep-score">Wynik: Solidny</div>
+    <div class="rep-desc">5 z 7 dni aktywnych. Środa i czwartek to Twoje słabe punkty. Poniżej — plan na poprawę.</div>
+    <div class="rep-metrics">
+      <div class="rep-m"><div class="rep-m-val">5/7</div><div class="rep-m-lbl">Aktywne dni</div></div>
+      <div class="rep-m"><div class="rep-m-val">87%</div><div class="rep-m-lbl">Nawyki</div></div>
+      <div class="rep-m"><div class="rep-m-val">1840</div><div class="rep-m-lbl">XP</div></div>
+    </div>
+  </div>
+  <div class="sec-lbl">Analiza AI · Marcus</div>
+  <div class="rep-insight">
+    <div class="rep-ins-lbl">🦅 Wzorzec wykryty</div>
+    <div class="rep-ins-text" id="rep-text">Ładowanie analizy...</div>
+  </div>
+  <div class="sec-lbl">Aktywność — 7 dni</div>
+  <div class="bar-chart" id="bar-chart"></div>
+  <div style="padding:12px 16px 0">
+    <button class="btn-primary" onclick="generateReport()">🔄 Odśwież analizę AI</button>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PROGRESS
+═══════════════════════════════════════ -->
+<div class="screen hidden" id="progress">
+<div class="sb"><span></span><span style="font-size:12px;font-weight:700;color:var(--grey1)">POSTĘP</span><span></span></div>
+<div class="scroll">
+  <div class="ci-head"><h1>Twój Postęp</h1><p>Dane nie kłamią.</p></div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val">7</div><div class="stat-lbl">Dni z rzędu</div></div>
+    <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-val">1840</div><div class="stat-lbl">Łącznie XP</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val">43</div><div class="stat-lbl">Zadania</div></div>
+    <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-val">5</div><div class="stat-lbl">Osiągnięcia</div></div>
+  </div>
+  <div class="sec-lbl">Aktywność — 7 dni</div>
+  <div class="bar-chart" id="prog-chart"></div>
+  <div class="sec-lbl">Osiągnięcia</div>
+  <div class="ach-grid">
+    <div class="ach un"><div class="ach-ic">🌅</div><div class="ach-nm">Wczesny wstający</div></div>
+    <div class="ach un"><div class="ach-ic">🔥</div><div class="ach-nm">7 dni z rzędu</div></div>
+    <div class="ach un"><div class="ach-ic">📚</div><div class="ach-nm">Czytelnik</div></div>
+    <div class="ach un"><div class="ach-ic">🧘</div><div class="ach-nm">Spokojny umysł</div></div>
+    <div class="ach un"><div class="ach-ic">⚡</div><div class="ach-nm">Poziom Alfa</div></div>
+    <div class="ach lk"><div class="ach-ic">💎</div><div class="ach-nm">30 dni z rzędu</div></div>
+    <div class="ach lk"><div class="ach-ic">🦅</div><div class="ach-nm">Elite Mindset</div></div>
+    <div class="ach lk"><div class="ach-ic">🏔️</div><div class="ach-nm">Szczyt</div></div>
+    <div class="ach lk"><div class="ach-ic">👑</div><div class="ach-nm">Legenda</div></div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb" onclick="switchTab('dashboard')"><div class="ni">⚡</div><div class="nl">Dziś</div></button>
+  <button class="nb" onclick="switchTab('checkin')"><div class="ni">☀️</div><div class="nl">Check-in</div></button>
+  <button class="nb" onclick="switchTab('challenges')"><div class="ni">🔥</div><div class="nl">Wyzwania</div></button>
+  <button class="nb" onclick="switchTab('league')"><div class="ni">🏆</div><div class="nl">Liga</div></button>
+  <button class="nb active" onclick="switchTab('more')"><div class="ni">···</div><div class="nl">Więcej</div></button>
+</div>
+</div>
+
+</div><!-- /phone -->
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let userName='Wojownik', ciMood=0, ciEnergy=0, planDone=0;
+let coachHistory=[], coachBusy=false;
+let medPlaying=false, medSession=null, medTick=null, breathInt=null, guidInt=null;
+let medTotal=0, medElapsed=0, bpIdx=0, bpLeft=0, guideIdx=0;
+let soundOn=true, curSound='bowl', audioCtx=null, sndNodes=[];
+let dwPlaying=false, dwSession=null, dwTick=null, dwElapsed=0, dwTotal=0, dwPhase='work', dwPom=0, dwXp=0;
+let recognition=null, synth=window.speechSynthesis, isListening=false, isSpeaking=false;
+let lessonText='', lessonUtterance=null, lessonSpeaking=false, lessonPaused=false, currentLesson=null;
+
+// AbortControllers — anulowanie wiszących requestów
+let fetchControllers = {};
+function getController(key) {
+  if (fetchControllers[key]) { try { fetchControllers[key].abort(); } catch {} }
+  fetchControllers[key] = new AbortController();
+  return fetchControllers[key];
+}
+
+// MAX_HISTORY — zapobiega context window overflow
+const MAX_HISTORY = 20;
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+// Bezpieczna sanityzacja HTML — zapobiega XSS
+function sanitize(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+// Toast z queue — zapobiega nakładaniu się
+let toastTimer = null;
+function showToast(icon, title, sub) {
+  if (toastTimer) clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  document.getElementById('ti').textContent = icon;
+  document.getElementById('tt').textContent = title;
+  document.getElementById('ts').textContent = sub;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => { t.classList.remove('show'); toastTimer = null; }, 3000);
+}
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s));
+  return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+}
+
+// Zegar — czyszczony przy unload
+let clockInterval = null;
+function setClock() {
+  const el = document.getElementById('clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('pl', {hour:'2-digit', minute:'2-digit'});
+}
+clockInterval = setInterval(setClock, 30000);
+setClock();
+window.addEventListener('beforeunload', () => { if(clockInterval) clearInterval(clockInterval); });
+
+// ═══════════════════════════════════════
+// NAV — debounced, bezpieczny
+// ═══════════════════════════════════════
+let navBusy = false;
+function switchTab(id) {
+  if (navBusy) return;
+  navBusy = true;
+  setTimeout(() => { navBusy = false; }, 350);
+
+  // Zatrzymaj lektor jeśli zmieniamy z ekranu lekcji
+  if (!document.getElementById('learn').classList.contains('hidden') && id !== 'learn') {
+    stopLessonSpeech();
+  }
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const target = document.getElementById(id);
+  if (!target) { navBusy = false; return; }
+  target.classList.remove('hidden');
+
+  // Lazy init — tylko raz
+  if (id === 'coach' && !document.getElementById('msgs').children.length) initCoach();
+  if (id === 'habits') buildWeek();
+  if (id === 'progress') buildCharts();
+  if (id === 'league') buildLeague('w');
+  if (id === 'report') { buildRepChart(); generateReport(); }
+  if (id === 'journal') setJPrompt();
+}
+
+// ═══════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════
+function obNext(n) {
+  if (n === 2) {
+    const v = document.getElementById('ob-name').value.trim();
+    if (v) userName = v.substring(0, 20); // max 20 znaków
+  }
+  if (n === 3) {
+    document.getElementById('ob3-title').innerHTML = `Gotowy,<br>${sanitize(userName)}?`;
+  }
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('ob'+i);
+    if (el) el.classList.add('hidden');
+  }
+  const next = document.getElementById('ob'+n);
+  if (next) next.classList.remove('hidden');
+}
+function obSel(el) {
+  el.closest('.ob-options').querySelectorAll('.ob-opt').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function startApp() {
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  const days = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+  const months = ['Stycznia','Lutego','Marca','Kwietnia','Maja','Czerwca','Lipca','Sierpnia','Września','Października','Listopada','Grudnia'];
+  const now = new Date();
+  document.getElementById('dash-day').textContent = `${days[now.getDay()].toUpperCase()} · ${now.getDate()} ${months[now.getMonth()].toUpperCase()}`;
+  const h = now.getHours();
+  const gr = h < 12 ? 'Dzień dobry' : h < 18 ? 'Dobre południe' : 'Dobry wieczór';
+  document.getElementById('dash-name').innerHTML = `${gr},<br>${sanitize(userName)} 👋`;
+  document.getElementById('my-lg-name').textContent = userName;
+  const qs = [
+    '"Nie czekaj na idealne warunki. Stwórz je."',
+    '"Człowiek cierpi bardziej w wyobraźni niż w rzeczywistości." — Seneka',
+    '"Dyscyplina to wybieranie między tym czego chcesz teraz, a tym czego chcesz najbardziej."',
+    '"Małe codzienne ulepszenia to klucz do spektakularnych rezultatów." — James Clear',
+    '"Zacznij tam gdzie jesteś. Użyj tego co masz. Zrób co możesz." — Epiktet',
+    '"Nie ma właściwego wiatru dla żeglarza, który nie zna portu." — Seneka',
+    '"Ty sam musisz się zrodzić na nowo." — Marcus Aurelius'
+  ];
+  document.getElementById('daily-quote').textContent = qs[now.getDay() % qs.length];
+  buildWeek(); buildCharts(); buildLeague('w'); setJPrompt();
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function togglePlan(el) {
+  const was = el.classList.contains('done');
+  el.classList.toggle('done');
+  el.querySelector('.pi-check').textContent = was ? '' : '✓';
+  planDone = Math.max(0, planDone + (was ? -1 : 1));
+  const tot = document.getElementById('plan-items').querySelectorAll('.pi').length;
+  document.getElementById('plan-prog').textContent = `${planDone} / ${tot}`;
+  if (!was) showToast('✅', 'Zadanie ukończone!', el.querySelector('.pi-xp').textContent + ' zdobyte');
+}
+
+// ═══════════════════════════════════════
+// CHECK-IN
+// ═══════════════════════════════════════
+function selMood(el, v) {
+  el.closest('.mood-row').querySelectorAll('.mood-btn').forEach(b => b.classList.remove('s'));
+  el.classList.add('s'); ciMood = v;
+}
+function selEn(el, v) {
+  el.closest('.energy-row').querySelectorAll('.en-btn').forEach(b => b.classList.remove('s'));
+  el.classList.add('s'); ciEnergy = v;
+}
+async function submitCI() {
+  const goal = document.getElementById('ci-goal').value.trim();
+  if (!goal) { showToast('⚠️', 'Brak celu', 'Napisz jeden cel na dziś'); return; }
+  const btn = document.getElementById('ci-submit');
+  btn.textContent = 'Marcus analizuje...'; btn.disabled = true;
+  const ml = ['', 'źle', 'słabo', 'ok', 'dobrze', 'świetnie'];
+  const el2 = ['', 'niski', 'średni', 'wysoki', 'maksymalny'];
+  const ctrl = getController('checkin');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 200,
+        system: 'Jesteś Marcusem – coachem mężczyzn 30+. Bezpośredni, stoicki, konkretny. 2-3 zdania. Po polsku.',
+        messages: [{role:'user', content:`${sanitize(userName)}: nastrój ${ml[ciMood]||'?'}, energia ${el2[ciEnergy]||'?'}, cel: "${sanitize(goal)}". Odpowiedz motywująco.`}]
+      })
+    });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    document.getElementById('ci-ai-text').textContent = d.content?.[0]?.text || 'Cel przyjęty. Działaj.';
+    document.getElementById('ci-ai-wrap').classList.add('show');
+    showToast('🦅', 'Check-in wysłany!', '+20 XP');
+  } catch(e) {
+    if (e.name === 'AbortError') return;
+    document.getElementById('ci-ai-text').textContent = 'Cel przyjęty. Działaj bez wymówek.';
+    document.getElementById('ci-ai-wrap').classList.add('show');
+  }
+  btn.textContent = 'Wysłano ✓'; btn.disabled = true;
+}
+
+// ═══════════════════════════════════════
+// HABITS
+// ═══════════════════════════════════════
+let weekBuilt = false;
+function buildWeek() {
+  if (weekBuilt) return;
+  weekBuilt = true;
+  const strip = document.getElementById('week-strip');
+  if (!strip) return;
+  const frag = document.createDocumentFragment();
+  ['Pon','Wt','Śr','Czw','Pt','Sob','Nd'].forEach((d, i) => {
+    const done = [true,true,true,true,true,true,false][i];
+    const col = document.createElement('div'); col.className = 'day-c';
+    col.innerHTML = `<div class="day-l">${sanitize(d)}</div><div class="day-d ${done?'done':''} ${i===6?'today':''}">${done?'✓':i===6?'·':''}</div>`;
+    frag.appendChild(col);
+  });
+  strip.appendChild(frag);
+}
+function toggleH(c) {
+  c.classList.toggle('done');
+  if (c.classList.contains('done')) showToast('🔥', 'Nawyk zaliczony!', '+30 XP · Seria rośnie');
+}
+
+// ═══════════════════════════════════════
+// CHALLENGES
+// ═══════════════════════════════════════
+const chTasks = [
+  'Zadzwoń do osoby, z którą unikałeś kontaktu.',
+  'Wykonaj zadanie które odkładasz od tygodnia.',
+  'Wstań 30 minut wcześniej niż planowałeś.',
+  'Odmów czemuś na co zgadzasz się z grzeczności.',
+  'Napisz list do siebie z przyszłości.',
+  'Zrób jedną rzecz której się boisz.',
+  'Idź na spacer bez telefonu przez 30 minut.'
+];
+const chEl = document.getElementById('ch-task');
+if (chEl) chEl.textContent = chTasks[new Date().getDay() % chTasks.length];
+
+function joinCh(btn) {
+  btn.classList.toggle('joined');
+  btn.textContent = btn.classList.contains('joined') ? '✓ Dołączono' : '+ Dołącz';
+  if (btn.classList.contains('joined')) showToast('🔥', 'Wyzwanie przyjęte!', 'Zaczniesz jutro');
+}
+
+// ═══════════════════════════════════════
+// LEAGUE
+// ═══════════════════════════════════════
+const lgData = {
+  w: [{p:1,n:'Krzysztof M.',a:'💪',xp:3240,b:'🥇'},{p:2,n:'Piotr W.',a:'🦅',xp:2890,b:'🥈'},{p:3,n:'Damian K.',a:'⚡',xp:2450,b:'🥉'},{p:4,me:true,a:'🔥',xp:1840,b:''},{p:5,n:'Michał T.',a:'🧠',xp:1620,b:''},{p:6,n:'Rafał B.',a:'🎯',xp:1380,b:''},{p:7,n:'Tomasz N.',a:'📚',xp:1100,b:''},{p:8,n:'Adam S.',a:'🏃',xp:890,b:''}],
+  m: [{p:1,n:'Piotr W.',a:'🦅',xp:14200,b:'🥇'},{p:2,n:'Krzysztof M.',a:'💪',xp:12800,b:'🥈'},{p:3,me:true,a:'🔥',xp:9840,b:'🥉'},{p:4,n:'Damian K.',a:'⚡',xp:8200,b:''},{p:5,n:'Michał T.',a:'🧠',xp:7100,b:''}],
+  f: [{p:1,me:true,a:'🔥',xp:1840,b:'🥇'},{p:2,n:'Marek',a:'🏋️',xp:1200,b:'🥈'},{p:3,n:'Janek',a:'📖',xp:840,b:'🥉'}],
+};
+let currentLeagueType = '';
+function buildLeague(type) {
+  if (currentLeagueType === type) return;
+  currentLeagueType = type;
+  const list = document.getElementById('lg-list');
+  if (!list) return;
+  const frag = document.createDocumentFragment();
+  lgData[type].forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'lg-row' + (p.me ? ' me' : '');
+    const pc = p.p===1?'t1':p.p===2?'t2':p.p===3?'t3':p.me?'tm':'';
+    const name = p.me ? sanitize(userName) + ' (Ty)' : sanitize(p.n||'');
+    row.innerHTML = `<div class="lg-pos ${pc}">#${p.p}</div><div class="lg-av">${p.a}</div><div class="lg-name">${name}</div><div class="lg-xp-val">${p.xp.toLocaleString('pl')} XP</div><div class="lg-badge">${p.b}</div>`;
+    frag.appendChild(row);
+  });
+  list.innerHTML = '';
+  list.appendChild(frag);
+}
+function lgTab(btn, type) {
+  btn.closest('.lg-tabs').querySelectorAll('.lg-tab').forEach(b => b.classList.remove('a'));
+  btn.classList.add('a');
+  currentLeagueType = ''; // reset żeby wymusić rebuild
+  buildLeague(type);
+}
+
+// ═══════════════════════════════════════
+// JOURNAL
+// ═══════════════════════════════════════
+const jPrompts = [
+  'Co dziś zrobiłem dobrze? Co mógłbym zrobić lepiej jutro?',
+  'Jakie przekonanie ogranicza mnie najbardziej? Skąd pochodzi?',
+  'Gdybym miał tylko 90 min produktywnej pracy — co by to było?',
+  'Co mnie dziś rozpraszało? Jak to wyeliminuję?',
+  'Co zrobiłem dziś co przyniesie owoce za rok?',
+  'Z czego jestem dziś dumny?',
+  'Czego nauczyłem się o sobie w tym tygodniu?'
+];
+function setJPrompt() {
+  const el = document.getElementById('jn-prompt');
+  if (el) el.textContent = jPrompts[new Date().getDay() % jPrompts.length];
+}
+async function submitJournal() {
+  const text = document.getElementById('jn-text').value.trim();
+  if (!text) { showToast('⚠️', 'Brak wpisu', 'Napisz cokolwiek...'); return; }
+  if (text.length > 2000) { showToast('⚠️', 'Zbyt długi wpis', 'Maksymalnie 2000 znaków'); return; }
+  const btn = document.getElementById('jn-submit');
+  btn.textContent = 'Marcus czyta...'; btn.disabled = true;
+  const ctrl = getController('journal');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 200,
+        system: 'Jesteś Marcusem. Czytasz wpis w dzienniku mężczyzny 30+. 2-3 zdania. Konkretna refleksja + jedno pytanie naprzód. Po polsku.',
+        messages: [{role:'user', content:`Wpis od ${sanitize(userName)}: "${sanitize(text)}"`}]
+      })
+    });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    const reply = d.content?.[0]?.text || 'Dobra refleksja. Jutro działaj.';
+    document.getElementById('jn-ai-text').textContent = reply;
+    document.getElementById('jn-ai-card').classList.add('show');
+    const entries = document.getElementById('jn-entries');
+    const e = document.createElement('div'); e.className = 'jn-entry';
+    e.innerHTML = `<div class="jn-entry-date">Dziś · ${new Date().toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'})}</div><div class="jn-entry-text">${sanitize(text)}</div><div class="jn-entry-ai">🦅 Marcus: ${sanitize(reply)}</div>`;
+    entries.insertBefore(e, entries.firstChild);
+    showToast('✍️', 'Wpis zapisany!', '+25 XP');
+  } catch(e) {
+    if (e.name === 'AbortError') return;
+    document.getElementById('jn-ai-text').textContent = 'Pisanie to odwaga. Jutro wróć z nowym wpisem.';
+    document.getElementById('jn-ai-card').classList.add('show');
+  }
+  btn.textContent = 'Wyślij do Marcusa →'; btn.disabled = false;
+  document.getElementById('jn-text').value = '';
+}
+
+// ═══════════════════════════════════════
+// COACH + VOICE
+// ═══════════════════════════════════════
+const SYS = () => `Jesteś Marcusem – AI coachem dla mężczyzn 30+. Mindset, produktywność, dyscyplina. Bezpośredni, stoicki. 2-4 zdania. Po polsku. Imię klienta: ${sanitize(userName)}.`;
+
+function initCoach() {
+  addMsg('ai', `Dobry, ${sanitize(userName)}. 🦅\n\nJestem Marcus. Dostęp 24/7 — tekstem lub głosem.\n\nCo przepracowujemy dziś?`);
+}
+
+function addMsg(role, text) {
+  const msgs = document.getElementById('msgs');
+  if (!msgs) return;
+  const now = new Date().toLocaleTimeString('pl', {hour:'2-digit', minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  // Bezpieczne renderowanie — sanityzacja dla user, AI może używać \n
+  const safeText = role === 'user'
+    ? sanitize(text)
+    : sanitize(text).replace(/\n/g, '<br>');
+  div.innerHTML = role === 'ai'
+    ? `<div class="mav">🦅</div><div><div class="bbl">${safeText}</div><div class="mtime">${now}</div></div>`
+    : `<div><div class="bbl">${safeText}</div><div class="mtime" style="text-align:right">${now}</div></div><div class="mav">👤</div>`;
+  msgs.appendChild(div);
+  // requestAnimationFrame żeby nie blokować głównego wątku
+  requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+}
+
+function sendQ(t) { document.getElementById('cinput').value = t; sendMsg(); }
+
+async function sendMsg() {
+  const inp = document.getElementById('cinput');
+  const text = inp.value.trim();
+  if (!text || coachBusy) return;
+  if (text.length > 500) { showToast('⚠️', 'Zbyt długa wiadomość', 'Maks. 500 znaków'); return; }
+  inp.value = ''; addMsg('user', text);
+
+  // Trim history — zapobiega context window overflow
+  coachHistory.push({role:'user', content:text});
+  if (coachHistory.length > MAX_HISTORY) coachHistory = coachHistory.slice(-MAX_HISTORY);
+
+  coachBusy = true;
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('typing-r').classList.add('show');
+
+  const ctrl = getController('coach');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 300,
+        system: SYS(),
+        messages: coachHistory
+      })
+    });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    const reply = d.content?.[0]?.text || 'Sprawdź połączenie.';
+    coachHistory.push({role:'assistant', content:reply});
+    document.getElementById('typing-r').classList.remove('show');
+    addMsg('ai', reply);
+    if (isSpeaking || isListening) speakText(reply);
+  } catch(e) {
+    if (e.name === 'AbortError') return;
+    document.getElementById('typing-r').classList.remove('show');
+    addMsg('ai', 'Problem z połączeniem. Spróbuj ponownie.');
+  }
+  coachBusy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+// VOICE
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    showToast('⚠️', 'Brak wsparcia', 'Użyj Chrome na Android/desktop'); return;
+  }
+  if (isListening) stopListening(); else startListening();
+}
+function startListening() {
+  // Zatrzymaj TTS jeśli gra
+  if (synth) synth.cancel();
+  isSpeaking = false;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'pl-PL'; recognition.continuous = false; recognition.interimResults = false;
+  recognition.onstart = () => { isListening = true; const b = document.getElementById('voice-btn'); if(b){b.textContent='🔴';b.className='voice-btn listening';} setVS('Słucham...'); };
+  recognition.onresult = (e) => { const t = e.results[0][0].transcript; document.getElementById('cinput').value = t; setVS(`"${t}"`); setTimeout(() => { stopListening(); sendMsg(); }, 400); };
+  recognition.onerror = (e) => { if(e.error !== 'aborted') showToast('⚠️', 'Błąd mikrofonu', 'Spróbuj ponownie'); stopListening(); };
+  recognition.onend = () => { if (isListening) stopListening(); };
+  try { recognition.start(); } catch(e) { stopListening(); }
+}
+function stopListening() {
+  isListening = false;
+  try { if(recognition) recognition.stop(); } catch {}
+  const b = document.getElementById('voice-btn');
+  if (b) { b.textContent='🎙️'; b.className='voice-btn'; }
+  setVS('');
+}
+function speakText(text) {
+  if (!synth) return;
+  synth.cancel();
+  // Czyść emoji i HTML, zostaw tylko tekst
+  const clean = text
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')
+    .replace(/[^\p{L}\p{N}\s.,!?;:()\-–—"']/gu, '')
+    .trim();
+  if (!clean) return;
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.lang = 'pl-PL'; utt.rate = 0.95; utt.pitch = 0.9;
+  // Głosy ładują się asynchronicznie
+  const setVoice = () => {
+    const voices = synth.getVoices();
+    const pv = voices.find(x => x.lang === 'pl-PL') || voices.find(x => x.lang.startsWith('pl')) || voices[0];
+    if (pv) utt.voice = pv;
+  };
+  if (synth.getVoices().length > 0) setVoice();
+  else synth.onvoiceschanged = setVoice;
+  utt.onstart = () => { isSpeaking = true; const b = document.getElementById('voice-btn'); if(b){b.textContent='🔊';b.className='voice-btn speaking';} setVS('Marcus mówi...'); };
+  utt.onend = () => { isSpeaking = false; const b = document.getElementById('voice-btn'); if(b){b.textContent='🎙️';b.className='voice-btn';} setVS(''); };
+  utt.onerror = () => { isSpeaking = false; };
+  synth.speak(utt);
+}
+function setVS(t) { const el = document.getElementById('vs-bar'); if (el) { el.textContent = t; el.style.display = t ? 'block' : 'none'; } }
+
+// ═══════════════════════════════════════
+// DEEP WORK — naprawiona synchronizacja elapsed/total
+// ═══════════════════════════════════════
+function startDW(name, icon, work, rest, desc) {
+  if (dwPlaying) { clearInterval(dwTick); dwPlaying = false; }
+  dwSession = {name, icon, work, rest, desc};
+  dwTotal = work * 60; dwElapsed = 0; dwPhase = 'work'; dwPom = 0; dwXp = 0;
+  document.getElementById('dw-phase-lbl').textContent = 'GŁĘBOKA PRACA';
+  document.getElementById('dw-phase-lbl').className = 'dw-phase-badge work';
+  document.getElementById('dw-time').textContent = fmt(dwTotal);
+  document.getElementById('dw-task').textContent = desc;
+  document.getElementById('dw-play-btn').textContent = '▶';
+  document.getElementById('dw-ring').style.strokeDashoffset = '0';
+  document.getElementById('dw-ring').style.stroke = '#ef5350';
+  document.getElementById('dw-pom').textContent = '0';
+  document.getElementById('dw-xp').textContent = '0';
+  document.getElementById('dw-overlay').classList.add('active');
+}
+function toggleDW() {
+  if (!dwPlaying) {
+    dwPlaying = true;
+    document.getElementById('dw-play-btn').textContent = '⏸';
+    runDWTick();
+  } else {
+    dwPlaying = false;
+    document.getElementById('dw-play-btn').textContent = '▶';
+    clearInterval(dwTick);
+  }
+}
+function runDWTick() {
+  clearInterval(dwTick);
+  const circ = 591;
+  const phaseTotal = (dwPhase === 'work' ? dwSession.work : dwSession.rest) * 60;
+  dwTick = setInterval(() => {
+    if (!dwPlaying) return;
+    dwElapsed++;
+    dwTotal--;
+    const display = Math.max(0, dwTotal);
+    document.getElementById('dw-time').textContent = fmt(display);
+    // Postęp oparty tylko na elapsed — nie desynchronizuje się
+    const progress = Math.min(dwElapsed / phaseTotal, 1);
+    document.getElementById('dw-ring').style.strokeDashoffset = circ * (1 - progress);
+    if (dwTotal <= 0) switchDWPhase();
+  }, 1000);
+}
+function switchDWPhase() {
+  clearInterval(dwTick);
+  if (dwPhase === 'work') {
+    dwPom++;
+    const xpMap = {25:50, 50:90, 90:180, 15:25};
+    dwXp += (xpMap[dwSession.work] || 50);
+    document.getElementById('dw-pom').textContent = dwPom;
+    document.getElementById('dw-xp').textContent = dwXp;
+    dwPhase = 'rest'; dwTotal = dwSession.rest * 60; dwElapsed = 0;
+    document.getElementById('dw-phase-lbl').textContent = 'PRZERWA';
+    document.getElementById('dw-phase-lbl').className = 'dw-phase-badge rest';
+    document.getElementById('dw-ring').style.stroke = '#4caf7d';
+    showToast('✅', 'Sesja ukończona!', `+${dwXp} XP · Czas na przerwę`);
+  } else {
+    dwPhase = 'work'; dwTotal = dwSession.work * 60; dwElapsed = 0;
+    document.getElementById('dw-phase-lbl').textContent = 'GŁĘBOKA PRACA';
+    document.getElementById('dw-phase-lbl').className = 'dw-phase-badge work';
+    document.getElementById('dw-ring').style.stroke = '#ef5350';
+    showToast('🍅', 'Przerwa skończona!', 'Wróć do pracy');
+  }
+  document.getElementById('dw-time').textContent = fmt(dwTotal);
+  document.getElementById('dw-ring').style.strokeDashoffset = '0';
+  if (dwPlaying) runDWTick();
+}
+function skipDWPhase() { if (!dwSession) return; switchDWPhase(); }
+function stopDW() {
+  clearInterval(dwTick); dwPlaying = false;
+  document.getElementById('dw-overlay').classList.remove('active');
+  document.getElementById('dw-play-btn').textContent = '▶';
+  if (dwXp > 0) showToast('🎯', 'Deep Work ukończony!', `+${dwXp} XP · ${dwPom} sesji`);
+}
+
+// ═══════════════════════════════════════
+// MEDITATION — AudioContext naprawiony dla Safari
+// ═══════════════════════════════════════
+function getAC() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  // Autoplay policy — resume po user gesture
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function stopSnd() {
+  const now = audioCtx ? audioCtx.currentTime : 0;
+  sndNodes.forEach(n => {
+    try { n.g.gain.linearRampToValueAtTime(0, now + 0.5); } catch {}
+    try { setTimeout(() => { try { n.o.stop(); } catch {} }, 600); } catch {}
+  });
+  sndNodes = [];
+}
+function mkOsc(f, v) {
+  const c = getAC(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, c.currentTime);
+  g.gain.linearRampToValueAtTime(v, c.currentTime + 2);
+  o.connect(g); g.connect(c.destination); o.start();
+  sndNodes.push({o, g});
+}
+function playBowl() { stopSnd(); [[432,.1],[864,.03],[648,.025]].forEach(([f,v]) => mkOsc(f,v)); }
+function playRain() {
+  stopSnd();
+  const c = getAC(); if (!c) return;
+  const buf = c.createBuffer(1, c.sampleRate*3, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  const s = c.createBufferSource(); s.buffer = buf; s.loop = true;
+  const f = c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1200; f.Q.value=.3;
+  const g = c.createGain(); g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.16, c.currentTime+2);
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+  sndNodes.push({o:s, g});
+}
+function playOcean() {
+  stopSnd();
+  const c = getAC(); if (!c) return;
+  const buf = c.createBuffer(1, c.sampleRate*4, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  const s = c.createBufferSource(); s.buffer = buf; s.loop = true;
+  const f = c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=400;
+  const lfo = c.createOscillator(), lg = c.createGain();
+  lfo.frequency.value=.15; lg.gain.value=200;
+  lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+  const g = c.createGain(); g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.18, c.currentTime+3);
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+  sndNodes.push({o:s, g}, {o:lfo, g:lg});
+}
+function startAmbient() { if (!soundOn || curSound==='silence') return; if (curSound==='bowl') playBowl(); else if (curSound==='rain') playRain(); else if (curSound==='ocean') playOcean(); }
+function setSnd(t) {
+  curSound = t;
+  ['bowl','rain','ocean','silence'].forEach(s => { const el = document.getElementById('so-'+s); if(el) el.classList.toggle('a', s===t); });
+  if (medPlaying) { stopSnd(); startAmbient(); }
+}
+function toggleSnd() {
+  soundOn = !soundOn;
+  const b = document.getElementById('snd-btn');
+  if (b) { b.textContent = soundOn ? '🔊' : '🔇'; b.className = 'med-snd' + (soundOn ? ' on' : ''); }
+  if (soundOn && medPlaying) startAmbient(); else stopSnd();
+}
+function ringBell(f, v) {
+  const c = getAC(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type='sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(v, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, c.currentTime+3);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+3);
+}
+const bP = {
+  '4-4-4': [{ph:'WDECH',s:4,cl:'inhale',em:'🌬️'},{ph:'ZATRZYMAJ',s:4,cl:'hold',em:'💫'},{ph:'WYDECH',s:4,cl:'exhale',em:'😮‍💨'}],
+  '4-7-8': [{ph:'WDECH',s:4,cl:'inhale',em:'🌬️'},{ph:'ZATRZYMAJ',s:7,cl:'hold',em:'💫'},{ph:'WYDECH',s:8,cl:'exhale',em:'😮‍💨'}],
+  'box':   [{ph:'WDECH',s:4,cl:'inhale',em:'🌬️'},{ph:'ZATRZYMAJ',s:4,cl:'hold',em:'💫'},{ph:'WYDECH',s:4,cl:'exhale',em:'😮‍💨'},{ph:'ZATRZYMAJ',s:4,cl:'hold',em:'💫'}]
+};
+const gL = {
+  '4-4-4':['Znajdź wygodną pozycję. Wyprostuj plecy.','Poczuj ciężar ciała. Jesteś tu i teraz.','Z każdym oddechem odpuszczasz myśli.','Jesteś jak góra — spokojny i niezmienny.','Twój umysł jest jak spokojne jezioro.','Utrzymaj spokój. To Twój fundament.'],
+  '4-7-8':['Ta technika aktywuje układ przywspółczulny.','Poczuj jak napięcie opuszcza ramiona.','Twój umysł to narzędzie. Uczysz się nim władać.','Wchodzisz głębiej. Flow jest w zasięgu.','Myśli przychodzą jak chmury. Ty jesteś niebem.','Zostań tutaj. Ten moment jest wystarczający.'],
+  'box':  ['Box breathing — technika Navy SEALs.','Rytm 4-4-4-4 reguluje układ nerwowy.','Stres odpuszcza? To fizjologia, nie magia.','Jesteś panem swojej reakcji. To wolność.','Każda sekunda skupienia wzmacnia dyscyplinę.','Stoicka cisza. Pełna obecność.']
+};
+function startMed(name, icon, mins, pattern) {
+  if (medPlaying) { clearInterval(medTick); clearInterval(breathInt); clearInterval(guidInt); stopSnd(); medPlaying = false; }
+  medSession = {name, icon, mins, pattern};
+  medTotal = mins*60; medElapsed = 0; medPlaying = false; bpIdx = 0; guideIdx = 0;
+  const ids = {
+    'med-s-name': name.toUpperCase(), 'mtot': fmt(medTotal), 'mel': '0:00',
+    'br-phase': 'GOTOWY?', 'br-count': '—', 'br-hint': 'Naciśnij start', 'br-em': icon
+  };
+  Object.entries(ids).forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.textContent=val; });
+  document.getElementById('med-prog').style.width = '0%';
+  document.getElementById('br-circle').className = 'br-circle';
+  document.getElementById('guide-txt').textContent = (gL[pattern]||gL['4-4-4'])[0];
+  document.getElementById('med-play-btn').textContent = '▶';
+  document.getElementById('med-overlay').classList.add('active');
+}
+function toggleMedPlay() {
+  if (!medPlaying) {
+    medPlaying = true; document.getElementById('med-play-btn').textContent = '⏸';
+    startAmbient(); runBreath(); runMedTimer();
+    const lines = gL[medSession.pattern] || gL['4-4-4']; guideIdx = 1;
+    guidInt = setInterval(() => {
+      const el = document.getElementById('guide-txt');
+      if (!el) return;
+      el.style.opacity = '0';
+      setTimeout(() => { el.textContent = lines[guideIdx % lines.length]; el.style.opacity = '1'; guideIdx++; }, 400);
+    }, 28000);
+    if (soundOn && curSound==='bowl') ringBell(880, .16);
+  } else {
+    medPlaying = false; document.getElementById('med-play-btn').textContent = '▶';
+    clearInterval(medTick); clearInterval(breathInt); clearInterval(guidInt); stopSnd();
+  }
+}
+function runMedTimer() {
+  clearInterval(medTick);
+  medTick = setInterval(() => {
+    if (!medPlaying) return;
+    medElapsed++;
+    document.getElementById('mel').textContent = fmt(medElapsed);
+    document.getElementById('med-prog').style.width = Math.min((medElapsed/medTotal)*100, 100) + '%';
+    if (medElapsed >= medTotal) {
+      clearInterval(medTick); clearInterval(breathInt); clearInterval(guidInt);
+      medPlaying = false; stopSnd();
+      if (soundOn) ringBell(528, .2);
+      const els = {'br-phase':'GOTOWE','br-count':'✓','br-hint':'Sesja zakończona'};
+      Object.entries(els).forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.textContent=val; });
+      document.getElementById('med-play-btn').textContent = '▶';
+      document.getElementById('guide-txt').textContent = 'Doskonale. Wróć do świata spokojny i skupiony.';
+      setTimeout(() => showToast('🧘', 'Medytacja ukończona!', '+40 XP'), 500);
+    }
+  }, 1000);
+}
+function runBreath() {
+  clearInterval(breathInt);
+  const phases = bP[medSession.pattern] || bP['4-4-4'];
+  bpIdx = 0; applyPhase(phases);
+  breathInt = setInterval(() => {
+    if (!medPlaying) return;
+    bpLeft--;
+    const bc = document.getElementById('br-count'); if(bc) bc.textContent = bpLeft;
+    if (bpLeft <= 0) { bpIdx = (bpIdx+1) % phases.length; applyPhase(phases); }
+  }, 1000);
+}
+function applyPhase(phases) {
+  const p = phases[bpIdx]; bpLeft = p.s;
+  const hint = p.ph==='WDECH'?'Wdychaj powoli...':p.ph==='WYDECH'?'Wydychaj powoli...':'Zatrzymaj oddech...';
+  const ids = {'br-phase':p.ph, 'br-count':String(p.s), 'br-hint':hint, 'br-em':p.em};
+  Object.entries(ids).forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.textContent=val; });
+  document.getElementById('br-circle').className = 'br-circle ' + p.cl;
+  if (soundOn && curSound==='bowl') {
+    if (p.ph==='WDECH') ringBell(396, .045);
+    else if (p.ph==='WYDECH') ringBell(285, .045);
+  }
+}
+function stopMed() {
+  clearInterval(medTick); clearInterval(breathInt); clearInterval(guidInt);
+  stopSnd(); medPlaying = false;
+  document.getElementById('med-overlay').classList.remove('active');
+  document.getElementById('med-play-btn').textContent = '▶';
+}
+
+// ═══════════════════════════════════════
+// MICROLEARNING + LEKTOR
+// ═══════════════════════════════════════
+const lessons = [
+  {title:'Jak działa głęboka praca', author:'Cal Newport', icon:'📖', bg:'var(--green-d)', border:'rgba(76,175,125,.2)', xp:15, prompt:'Napisz lekcję dla mężczyzny 30+ o głębokiej pracy wg Cal Newporta. 4-5 akapitów. Bez nagłówków ani gwiazdek. Tylko czysty tekst po polsku.'},
+  {title:'Ultradian rhythm', author:'Andrew Huberman', icon:'⚡', bg:'var(--red-d)', border:'rgba(239,83,80,.2)', xp:15, prompt:'Napisz lekcję dla mężczyzny 30+ o rytmie ultradianowym wg Hubermana. 4-5 akapitów. Tylko czysty tekst po polsku.'},
+  {title:'Stoicka reaktywność', author:'Marcus Aurelius', icon:'🏛️', bg:'var(--purple-d)', border:'rgba(156,111,222,.2)', xp:15, prompt:'Napisz lekcję dla mężczyzny 30+ o stoickiej kontroli reaktywności — dichotomia kontroli. 4-5 akapitów. Tylko czysty tekst po polsku.'},
+  {title:'Flow State', author:'Csikszentmihalyi', icon:'🌊', bg:'var(--blue-d)', border:'var(--blue-b)', xp:20, prompt:'Napisz lekcję dla mężczyzny 30+ o stanie flow. 4-5 akapitów. Tylko czysty tekst po polsku.'},
+  {title:'Habit Stacking', author:'James Clear', icon:'🔁', bg:'var(--gold-d)', border:'var(--gold-b)', xp:15, prompt:'Napisz lekcję dla mężczyzny 30+ o habit stacking z Atomic Habits. 4-5 akapitów z przykładami. Tylko czysty tekst po polsku.'},
+  {title:'Ego jest wrogiem', author:'Ryan Holiday', icon:'🏆', bg:'var(--red-d)', border:'rgba(239,83,80,.2)', xp:20, prompt:'Napisz lekcję dla mężczyzny 30+ o Ego is the Enemy Ryana Holidaya. 4-5 akapitów. Tylko czysty tekst po polsku.'},
+];
+
+async function playLesson(idx) {
+  if (idx < 0 || idx >= lessons.length) return;
+  stopLessonSpeech();
+  currentLesson = lessons[idx];
+  const L = lessons[idx];
+
+  // Reset UI
+  const ib = document.getElementById('lo-icon-box');
+  if (ib) { ib.textContent = L.icon; ib.style.background = L.bg; ib.style.border = `1px solid ${L.border}`; }
+  const loTitle = document.getElementById('lo-title'); if (loTitle) loTitle.textContent = L.title;
+  const loAuth = document.getElementById('lo-author'); if (loAuth) loAuth.textContent = 'Źródło: ' + L.author;
+  document.getElementById('lo-body').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;gap:14px"><div style="font-size:36px;animation:spin 2s linear infinite">⏳</div><div style="font-size:13px;color:var(--grey2);font-style:italic;text-align:center">Marcus przygotowuje lekcję...</div></div>`;
+  const nb = document.getElementById('narrator-bar'); if (nb) nb.classList.remove('show');
+  document.getElementById('lesson-overlay').classList.add('active');
+
+  const ctrl = getController('lesson');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 600,
+        system: 'Jesteś Marcusem – coachem mężczyzn 30+. Piszesz konkretną, bezpośrednią lekcję. 4-5 akapitów oddzielonych pustą linią. Bez nagłówków, bez gwiazdek, tylko czysty tekst po polsku.',
+        messages: [{role:'user', content: L.prompt}]
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    lessonText = data.content?.[0]?.text || 'Nie udało się załadować lekcji.';
+
+    // Sanityzacja przed renderem
+    const paras = lessonText.split(/\n\n+/).filter(p => p.trim());
+    const body = document.getElementById('lo-body');
+    body.innerHTML =
+      paras.map((p, i) => `<p id="lp${i}">${sanitize(p.trim())}</p>`).join('') +
+      `<button class="lo-finish-btn" onclick="finishLesson(${idx})">Ukończono +${L.xp} XP ✓</button>`;
+
+    if (nb) nb.classList.add('show');
+    // Auto-start lektora
+    startLessonSpeech(lessonText, paras);
+  } catch(e) {
+    if (e.name === 'AbortError') return;
+    document.getElementById('lo-body').innerHTML =
+      `<p style="color:var(--grey1)">Brak połączenia. Sprawdź internet i spróbuj ponownie.</p>` +
+      `<button class="lo-finish-btn" style="background:var(--card2);color:var(--grey1)" onclick="playLesson(${idx})">🔄 Spróbuj ponownie</button>`;
+  }
+}
+
+function startLessonSpeech(fullText, paras) {
+  if (!window.speechSynthesis) { const nb=document.getElementById('narrator-bar'); if(nb) nb.classList.remove('show'); return; }
+  stopLessonSpeech();
+  const doSpeak = () => {
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang==='pl-PL') || voices.find(v => v.lang.startsWith('pl')) || voices.find(v => v.lang.startsWith('en-GB')) || voices[0] || null;
+    // Czyść tekst z emoji i znaków specjalnych
+    const clean = fullText
+      .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')
+      .replace(/[^\p{L}\p{N}\s.,!?;:()\-–—"']/gu, '')
+      .trim();
+    if (!clean) return;
+    lessonUtterance = new SpeechSynthesisUtterance(clean);
+    lessonUtterance.lang = 'pl-PL'; lessonUtterance.rate = 0.88; lessonUtterance.pitch = 0.92; lessonUtterance.volume = 1;
+    if (voice) lessonUtterance.voice = voice;
+    lessonUtterance.onstart = () => { lessonSpeaking = true; lessonPaused = false; updateNBtn('pause'); setNStatus('Marcus czyta...'); };
+    lessonUtterance.onend = () => {
+      lessonSpeaking = false; lessonPaused = false; updateNBtn('play'); setNStatus('Lekcja przeczytana ✓');
+      if (paras) paras.forEach((_, i) => { const el=document.getElementById('lp'+i); if(el) el.classList.remove('reading'); });
+    };
+    lessonUtterance.onerror = (e) => { if (e.error !== 'interrupted') setNStatus('Kliknij ▶ aby spróbować ponownie'); lessonSpeaking = false; updateNBtn('play'); };
+    lessonUtterance.onboundary = (e) => {
+      if (e.name === 'sentence' && paras) {
+        let pos = 0;
+        for (let i = 0; i < paras.length; i++) {
+          pos += paras[i].length + 2;
+          if (e.charIndex < pos) {
+            paras.forEach((_, j) => { const el=document.getElementById('lp'+j); if(el) el.classList.toggle('reading', j===i); });
+            break;
+          }
+        }
+      }
+    };
+    window.speechSynthesis.speak(lessonUtterance);
+  };
+  if (window.speechSynthesis.getVoices().length > 0) {
+    doSpeak();
+  } else {
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.onvoiceschanged = null; doSpeak(); };
+    setTimeout(doSpeak, 800); // fallback timeout
+  }
+}
+function toggleLessonSpeech() {
+  if (!window.speechSynthesis) return;
+  if (!lessonSpeaking && !lessonPaused) {
+    const paras = Array.from(document.querySelectorAll('[id^="lp"]')).map(el => el.textContent);
+    startLessonSpeech(lessonText, paras);
+  } else if (lessonSpeaking && !lessonPaused) {
+    window.speechSynthesis.pause(); lessonPaused = true; lessonSpeaking = false;
+    updateNBtn('play'); setNStatus('Wstrzymano');
+  } else if (lessonPaused) {
+    window.speechSynthesis.resume(); lessonPaused = false; lessonSpeaking = true;
+    updateNBtn('pause'); setNStatus('Marcus czyta...');
+  }
+}
+function stopLessonSpeech() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  lessonSpeaking = false; lessonPaused = false;
+  updateNBtn('play'); setNStatus('');
+  document.querySelectorAll('[id^="lp"]').forEach(el => el.classList.remove('reading'));
+}
+function updateNBtn(state) {
+  const btn = document.getElementById('narr-play-btn'); if (!btn) return;
+  btn.textContent = state === 'pause' ? '⏸' : '▶';
+  btn.style.background = state === 'pause' ? 'linear-gradient(135deg,#ef5350,#c62828)' : 'var(--blue)';
+}
+function setNStatus(t) { const el=document.getElementById('narr-status'); if (el) el.textContent = t; }
+function finishLesson(idx) { stopLessonSpeech(); showToast('🎓', 'Lekcja ukończona!', `+${lessons[idx]?.xp||15} XP`); closeLesson(); }
+function closeLesson() { stopLessonSpeech(); const o=document.getElementById('lesson-overlay'); if(o) o.classList.remove('active'); }
+
+// ═══════════════════════════════════════
+// REPORT — cache zapobiega wielokrotnym wywołaniom API
+// ═══════════════════════════════════════
+let reportCached = false;
+function buildRepChart() {
+  const c = document.getElementById('bar-chart'); if (!c || c.children.length > 0) return;
+  const frag = document.createDocumentFragment();
+  [80,90,40,35,85,100,60].forEach(v => {
+    const col = document.createElement('div'); col.className = 'bc-col';
+    const h = Math.round((v/100)*50);
+    col.innerHTML = `<div style="flex:1;display:flex;align-items:flex-end;width:100%"><div class="bc-bar" style="height:${h}px;width:100%"></div></div>`;
+    frag.appendChild(col);
+  });
+  c.appendChild(frag);
+}
+async function generateReport() {
+  const el = document.getElementById('rep-text'); if (!el) return;
+  if (reportCached) return; // Nie odpytuj API wielokrotnie
+  el.textContent = 'Marcus analizuje...';
+  const ctrl = getController('report');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 200,
+        system: 'Jesteś Marcusem – coachem mężczyzn 30+. Analizujesz dane tygodniowe. 3-4 zdania. Po polsku.',
+        messages: [{role:'user', content:`Dane ${sanitize(userName)}: aktywny 5/7 dni, słabe dni: środa i czwartek, XP: 1840, streak: 7 dni, nawyki: 87%. Daj konkretną analizę i jedną rekomendację.`}]
+      })
+    });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    el.textContent = d.content?.[0]?.text || 'Solidny tydzień. Środa to Twój wzorzec słabości — zaplanuj trudne zadanie na środowy poranek.';
+    reportCached = true;
+  } catch(e) {
+    if (e.name === 'AbortError') return;
+    el.textContent = `${sanitize(userName)}, środa i czwartek to Twoje słabe punkty. Zaplanuj najtrudniejsze zadanie na środowy poranek — zanim umysł zacznie szukać wymówek.`;
+    reportCached = true;
+  }
+}
+
+// ═══════════════════════════════════════
+// PROGRESS — DocumentFragment dla wydajności
+// ═══════════════════════════════════════
+let chartsBuilt = false;
+function buildCharts() {
+  if (chartsBuilt) return;
+  chartsBuilt = true;
+  const c = document.getElementById('prog-chart'); if (!c) return;
+  const days = ['P','W','Ś','C','P','S','N'];
+  const vals = [60,80,45,90,70,100,55];
+  const frag = document.createDocumentFragment();
+  vals.forEach((v, i) => {
+    const col = document.createElement('div'); col.className = 'bc-col';
+    const h = Math.round((v/100)*50);
+    col.innerHTML = `<div style="flex:1;display:flex;align-items:flex-end;width:100%"><div class="bc-bar" style="height:${h}px;width:100%"></div></div><div class="bc-lbl">${days[i]}</div>`;
+    frag.appendChild(col);
+  });
+  c.appendChild(frag);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+// Preload voices dla TTS
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices(); // trigger early load
+  window.speechSynthesis.onvoiceschanged = () => {}; // keep listener alive
+}
+
+// Cleanup przy opuszczeniu strony
+window.addEventListener('pagehide', () => {
+  clearInterval(clockInterval);
+  clearInterval(medTick); clearInterval(breathInt); clearInterval(guidInt); clearInterval(dwTick);
+  stopSnd();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  Object.values(fetchControllers).forEach(c => { try { c.abort(); } catch {} });
+});
+
+buildCharts();
+</script>
+</body>
+</html>
